@@ -5,6 +5,10 @@
 ![image](R&D/magical_fx/render/3.jpg)
 ![image](R&D/magical_fx/render/4.jpg)
 
+
+[R&D/planets/](R&D/planets/)
+![image](R&D/planets/media/1.png)
+
 [NK606](https://www.compositingacademy.com/advanced-cg-compositing)\
 [R&D/NK606/](R&D/NK606/)\
 ![image](R&D/NK606/render/out.0056.jpg)

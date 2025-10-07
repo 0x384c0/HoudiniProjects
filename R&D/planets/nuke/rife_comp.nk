@@ -1,0 +1,68 @@
+#! F:/Program Files/Nuke17.0v1/nuke-17.0.1.dll -nx
+version 17.0 v1
+Root {
+ inputs 0
+ name F:/home/HoudiniProjects/R&D/planets/nuke/rife_comp.nk
+ project_directory "\[expr \{\[info exists ::env(HIP_CACHE)] ? \$::env(HIP_CACHE) : \"F:/home/houdini_cache/planets\"\}]"
+ last_frame {{"\[expr \{\[info exists ::env(RIFE_FRAMES)] ? \$::env(RIFE_FRAMES) : 240\}]"}}
+ format "1920 1080 0 0 1920 1080 1 HD_1080"
+ colorManagement OCIO
+ defaultViewerLUT "OCIO LUTs"
+ workingSpaceLUT scene_linear
+ monitorLut "ACES 2.0 - SDR 100 nits (Rec.709) (sRGB - Display)"
+ monitorOutLUT "ACES 2.0 - SDR 100 nits (Rec.709) (sRGB - Display)"
+ int8Lut matte_paint
+ int16Lut texture_paint
+ logLut compositing_log
+ floatLut scene_linear
+}
+Read {
+ inputs 0
+ file_type exr
+ file "render/planets.nuke_comp/planets.nuke_comp.ACEScg.####.exr"
+ last 12
+ origlast 12
+ colorspace ACEScg
+ name COMP
+ label "Nuke comp (planets.nk), ACEScg,\nsource frames = its root range"
+ xpos 0
+}
+OCIOColorSpace {
+ in_colorspace ACEScg
+ out_colorspace ACEScct
+ name to_ACEScct
+ label "log: keeps the sun and flares\nin RIFE's range"
+ xpos 0
+ ypos 80
+}
+RIFE {
+ name RIFE_comp
+ label "source frame for each output frame\n(root range = video length)"
+ xpos 0
+ ypos 160
+ in {{COMP.first}}
+ out {{COMP.last}}
+ timing Frame
+ timingFrame {{"COMP.first+(frame-root.first_frame)*(COMP.last-COMP.first)/max(1,root.last_frame-root.first_frame)"}}
+}
+OCIOColorSpace {
+ in_colorspace ACEScct
+ out_colorspace ACEScg
+ name to_ACEScg
+ xpos 0
+ ypos 240
+}
+Write {
+ channels rgba
+ file "render/planets.rife_comp/planets.rife_comp.ACEScg.####.exr"
+ file_type exr
+ first_part rgba
+ colorspace ACEScg
+ create_directories true
+ ocioColorspace scene_linear
+ display "sRGB - Display"
+ view "ACES 2.0 - SDR 100 nits (Rec.709)"
+ name WRITE_RIFE_COMP
+ xpos 0
+ ypos 320
+}

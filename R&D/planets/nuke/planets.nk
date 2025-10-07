@@ -1,0 +1,1677 @@
+#! F:/Program Files/Nuke17.0v1/nuke-17.0.1.dll -nx
+#write_info WRITE_ACEScg file:"render/planets.nuke_comp/planets.nuke_comp.ACEScg.%04d.exr" format:"1920 1080 1" chans:":rgba.red:rgba.green:rgba.blue:" framerange:"1 12" fps:"0" colorspace:"ACEScg		ACES - ACEScg,lin_ap1,lin_ap1_scene" datatype:"16 bit half" transfer:"unknown" views:"main" colorManagement:"OCIO"
+version 17.0 v1
+define_window_layout_xml {<?xml version="1.0" encoding="UTF-8"?>
+<layout version="1.0">
+    <window x="0" y="0" w="1919" h="1001" screen="0">
+        <splitter orientation="1">
+            <split size="40"/>
+            <dock id="" hideTitles="1" activePageId="Toolbar.1">
+                <page id="Toolbar.1"/>
+            </dock>
+            <split size="1256" stretch="1"/>
+            <splitter orientation="2">
+                <split size="563"/>
+                <dock id="" activePageId="Viewer.1">
+                    <page id="Viewer.1"/>
+                </dock>
+                <split size="396"/>
+                <dock id="" activePageId="DAG.1" focus="true">
+                    <page id="DAG.1"/>
+                    <page id="Curve Editor.1"/>
+                    <page id="DopeSheet.1"/>
+                </dock>
+            </splitter>
+            <split size="615"/>
+            <dock id="" activePageId="Properties.1">
+                <page id="Properties.1"/>
+                <page id="uk.co.thefoundry.backgroundrenderview.1"/>
+                <page id="Scenegraph.1"/>
+            </dock>
+        </splitter>
+    </window>
+</layout>
+}
+Root {
+ inputs 0
+ name F:/home/HoudiniProjects/R&D/planets/nuke/planets.nk
+ project_directory "\[expr \{\[info exists ::env(HIP_CACHE)] ? \$::env(HIP_CACHE) : \"F:/home/houdini_cache/planets\"\}]"
+ last_frame 12
+ format "1920 1080 0 0 1920 1080 1 HD_1080"
+ proxy_type scale
+ proxy_format "1024 778 0 0 1024 778 1 1K_Super_35(full-ap)"
+ colorManagement OCIO
+ defaultViewerLUT "OCIO LUTs"
+ workingSpaceLUT scene_linear
+ monitorLut "ACES 2.0 - SDR 100 nits (Rec.709) (sRGB - Display)"
+ monitorOutLUT "ACES 2.0 - SDR 100 nits (Rec.709) (sRGB - Display)"
+ int8Lut matte_paint
+ int16Lut texture_paint
+ logLut compositing_log
+ floatLut scene_linear
+}
+BackdropNode {
+ inputs 0
+ name BD_check
+ tile_color 0x3a3a3aff
+ label <b>CHECK</b>
+ note_font_size 42
+ note_font_color 0xffffffff
+ xpos -820
+ ypos 740
+ bdwidth 360
+ bdheight 270
+ z_order -1
+}
+BackdropNode {
+ inputs 0
+ name BD_ghosts
+ tile_color 0x4a3f2aff
+ label "<b>LENS GHOSTS</b>"
+ note_font_size 42
+ note_font_color 0xffffffff
+ xpos 760
+ ypos 1450
+ bdwidth 420
+ bdheight 890
+ z_order -1
+}
+BackdropNode {
+ inputs 0
+ name BD_glow
+ tile_color 0x4a3f2aff
+ label <b>GLOW</b>
+ note_font_size 42
+ note_font_color 0xffffffff
+ xpos 500
+ ypos 3670
+ bdwidth 760
+ bdheight 940
+ z_order -1
+}
+BackdropNode {
+ inputs 0
+ name BD_inputs
+ tile_color 0x2f4a3aff
+ label <b>INPUTS</b>
+ note_font_size 42
+ note_font_color 0xffffffff
+ xpos -1680
+ ypos -1440
+ bdwidth 1890
+ bdheight 400
+ z_order -1
+}
+BackdropNode {
+ inputs 0
+ name BD_optics
+ tile_color 0x3a4a5aff
+ label "<b>LENS OPTICS</b>"
+ note_font_size 42
+ note_font_color 0xffffffff
+ xpos -160
+ ypos 1030
+ bdwidth 440
+ bdheight 310
+ z_order -1
+}
+BackdropNode {
+ inputs 0
+ name BD_output
+ tile_color 0x4a2a2aff
+ label <b>OUTPUT</b>
+ note_font_size 42
+ note_font_color 0xffffffff
+ xpos -160
+ ypos 5840
+ bdwidth 440
+ bdheight 320
+ z_order -1
+}
+BackdropNode {
+ inputs 0
+ name BD_sensor
+ tile_color 0x3a4a5aff
+ label <b>SENSOR</b>
+ note_font_size 42
+ note_font_color 0xffffffff
+ xpos -160
+ ypos 4800
+ bdwidth 860
+ bdheight 960
+ z_order -1
+}
+BackdropNode {
+ inputs 0
+ name BD_sky
+ tile_color 0x2a2f4aff
+ label <b>SKY</b>
+ note_font_size 42
+ note_font_color 0xffffffff
+ xpos -1020
+ ypos -1000
+ bdwidth 560
+ bdheight 960
+ z_order -1
+}
+BackdropNode {
+ inputs 0
+ name BD_sun
+ tile_color 0x4a3f2aff
+ label "<b>SUN GLARE</b>"
+ note_font_size 42
+ note_font_color 0xffffffff
+ xpos 350
+ ypos 2520
+ bdwidth 1200
+ bdheight 960
+ z_order -1
+}
+BackdropNode {
+ inputs 0
+ name BD_sun_disc
+ tile_color 0x2a2f4aff
+ label <b>SUN</b>
+ note_font_size 42
+ note_font_color 0xffffffff
+ xpos -900
+ ypos 230
+ bdwidth 520
+ bdheight 410
+ z_order -1
+}
+DirectLight1 {
+ inputs 0
+ constraint_maintain_offset_frame 0
+ source_prim_path /lights/sun
+ file_source_enabled true
+ file usd/top/ropusd_comp_scene/planets.ropusd_comp_scene.usd
+ name SUN
+ label "Houdini sun (USD)"
+ xpos -1550
+ ypos -1320
+}
+Camera4 {
+ inputs 0
+ constraint_maintain_offset_frame 0
+ source_prim_path /cameras/camera
+ file_source_enabled true
+ file usd/top/ropusd_comp_scene/planets.ropusd_comp_scene.usd
+ name CAM
+ label "Houdini camera (USD)"
+ xpos -1350
+ ypos -1320
+}
+NoOp {
+ inputs 0
+ name SUN_2D
+ label "sun seen by CAM"
+ xpos -1550
+ ypos -1130
+ addUserKnob {20 sun}
+ addUserKnob {7 cam_scale}
+ cam_scale {{sqrt(pow(CAM.world_matrix.0,2)+pow(CAM.world_matrix.4,2)+pow(CAM.world_matrix.8,2))}}
+ addUserKnob {7 dx t "sun direction in camera space"}
+ dx {{(SUN.world_matrix.2*CAM.world_matrix.0+SUN.world_matrix.6*CAM.world_matrix.4+SUN.world_matrix.10*CAM.world_matrix.8)/cam_scale}}
+ addUserKnob {7 dy t "sun direction in camera space"}
+ dy {{(SUN.world_matrix.2*CAM.world_matrix.1+SUN.world_matrix.6*CAM.world_matrix.5+SUN.world_matrix.10*CAM.world_matrix.9)/cam_scale}}
+ addUserKnob {7 dz t "sun direction in camera space"}
+ dz {{-(SUN.world_matrix.2*CAM.world_matrix.2+SUN.world_matrix.6*CAM.world_matrix.6+SUN.world_matrix.10*CAM.world_matrix.10)/cam_scale}}
+ addUserKnob {7 f_px t "focal length in pixels"}
+ f_px {{root.width*CAM.focal/CAM.haperture}}
+ addUserKnob {7 px}
+ px {{root.width/2+f_px*dx/max(dz,0.001)}}
+ addUserKnob {7 py}
+ py {{root.height/2+f_px*dy/max(dz,0.001)}}
+ addUserKnob {7 radius_px}
+ radius_px {{f_px*tan(SUN.angle/2*3.14159265/180)/pow(max(dz,0.001),1.5)}}
+ addUserKnob {7 radiance t "Karma distant light intensity (normalized) / solid angle = radiance of the disc"}
+ radiance {{SUN.intensity/(3.14159265*pow(SUN.angle/2*3.14159265/180,2))}}
+ addUserKnob {7 qx t "sun from the frame centre, in half widths, before distortion"}
+ qx {{(px-root.width/2)/(root.width/2)*AnamorphicLens.AnamorphicLens_scale_to_fill}}
+ addUserKnob {7 qy t "same, vertical"}
+ qy {{(py-root.height/2)/(root.width/2)*AnamorphicLens.AnamorphicLens_scale_to_fill}}
+ addUserKnob {7 r2 t "squared radius of the sun after distortion"}
+ r2 {{pow(qx/(1-AnamorphicLens.AnamorphicLens_distortion_x*(qx*qx+qy*qy)+AnamorphicLens.AnamorphicLens_distortion_4th*(qx*qx+qy*qy)*(qx*qx+qy*qy)),2)+pow(qy/(1-AnamorphicLens.AnamorphicLens_distortion_y*(qx*qx+qy*qy)+AnamorphicLens.AnamorphicLens_distortion_4th*(qx*qx+qy*qy)*(qx*qx+qy*qy)),2)}}
+ addUserKnob {7 lens_px t "sun position after the lens distortion"}
+ lens_px {{root.width/2+root.width/2*qx/(1-AnamorphicLens.AnamorphicLens_distortion_x*r2+AnamorphicLens.AnamorphicLens_distortion_4th*r2*r2)}}
+ addUserKnob {7 lens_py t "sun position after the lens distortion"}
+ lens_py {{root.height/2+root.width/2*qy/(1-AnamorphicLens.AnamorphicLens_distortion_y*r2+AnamorphicLens.AnamorphicLens_distortion_4th*r2*r2)}}
+ addUserKnob {7 lens_vignette t "vignette at the sun: scales the light it scatters in the lens"}
+ lens_vignette {{1+AnamorphicLens.AnamorphicLens_vignette*(1/pow(1+0.5625*r2,2)-1)}}
+}
+NoOp {
+ inputs 0
+ name EARTH_2D
+ label "earth limb seen by CAM"
+ xpos -1350
+ ypos -1130
+ addUserKnob {20 earth}
+ addUserKnob {7 len}
+ len {{sqrt(pow(CAM.world_matrix.3,2)+pow(CAM.world_matrix.7,2)+pow(CAM.world_matrix.11,2))}}
+ addUserKnob {7 ux}
+ ux {{(CAM.world_matrix.3*CAM.world_matrix.0+CAM.world_matrix.7*CAM.world_matrix.4+CAM.world_matrix.11*CAM.world_matrix.8)/len/SUN_2D.cam_scale}}
+ addUserKnob {7 uy}
+ uy {{(CAM.world_matrix.3*CAM.world_matrix.1+CAM.world_matrix.7*CAM.world_matrix.5+CAM.world_matrix.11*CAM.world_matrix.9)/len/SUN_2D.cam_scale}}
+ addUserKnob {7 uz}
+ uz {{(CAM.world_matrix.3*CAM.world_matrix.2+CAM.world_matrix.7*CAM.world_matrix.6+CAM.world_matrix.11*CAM.world_matrix.10)/len/SUN_2D.cam_scale}}
+ addUserKnob {7 vpx}
+ vpx {{root.width/2+SUN_2D.f_px*ux/uz*-1}}
+ addUserKnob {7 vpy}
+ vpy {{root.height/2+SUN_2D.f_px*uy/uz*-1}}
+ addUserKnob {7 vx}
+ vx {{(SUN_2D.px-vpx)/(SUN_2D.py-vpy)}}
+}
+Read {
+ inputs 0
+ file_type exr
+ file render/planets.usdrender_planet/planets.usdrender_planet.ACEScg.####.exr
+ last 12
+ origlast 12
+ origset true
+ name CG
+ label "Karma beauty, ACEScg"
+ xpos 0
+ ypos -1320
+}
+NoOp {
+ name Anchor_CG
+ help "Stamps by Adrian Pueyo and Alexey Kuchinski.\nUpdated March 3 2025"
+ onCreate "if nuke.GUI:\n    try:\n        import stamps; stamps.anchorOnCreate()\n    except:\n        pass"
+ knobChanged stamps.anchorKnobChanged()
+ autolabel "nuke.thisNode().knob(\"title\").value()"
+ tile_color 0xffffff01
+ note_font_size 20
+ xpos 0
+ ypos -1130
+ addUserKnob {20 anchor_tab l "Anchor Stamp"}
+ addUserKnob {26 identifier -STARTLINE +HIDDEN T anchor}
+ addUserKnob {1 title l Title: t "Displayed name on the Node Graph for this Stamp and its Anchor.\nIMPORTANT: This is only for display purposes, and is different from the internal node name."}
+ title CG
+ addUserKnob {26 prev_title l "" +STARTLINE +HIDDEN T CG}
+ addUserKnob {26 prev_name l "" +STARTLINE +HIDDEN T Anchor_CG}
+ addUserKnob {3 showing l "" +STARTLINE +HIDDEN}
+ addUserKnob {1 tags l Tags t "Comma-separated tags to help find this Anchor via the Stamp Selector."}
+ tags "2D, input"
+ addUserKnob {26 line1 l "" +STARTLINE}
+ addUserKnob {26 stamps_label l Stamps: T " "}
+ addUserKnob {22 createStamp l new t "Create a new Stamp for this Anchor." -STARTLINE T stamps.stampCreateWired(nuke.thisNode())}
+ addUserKnob {22 selectStamps l select t "Select all of this Anchor's Stamps." -STARTLINE T stamps.wiredSelectSimilar(nuke.thisNode().name())}
+ addUserKnob {22 reconnectStamps l reconnect t "Reconnect all of this Anchor's Stamps." -STARTLINE T stamps.anchorReconnectWired()}
+ addUserKnob {22 zoomNext l "zoom next" t "Navigate to this Anchor's next Stamp on the Node Graph." -STARTLINE T stamps.wiredZoomNext(nuke.thisNode().name())}
+ addUserKnob {26 line2 l "" +STARTLINE}
+ addUserKnob {22 buttonHelp l Help -STARTLINE T stamps.showHelp()}
+ addUserKnob {26 version l " " t "Stamps by Adrian Pueyo and Alexey Kuchinski.\nUpdated March 3 2025." -STARTLINE T "<a href=\"http://www.nukepedia.com/gizmos/other/stamps\" style=\"color:#666;text-decoration: none;\"><span style=\"color:#666\"><big>Stamps v1.2</big></span></a>"}
+}
+set N5fc62480 [stack 0]
+PostageStamp {
+ name Stamp_CG_sun_disc
+ help "Stamps by Adrian Pueyo and Alexey Kuchinski.\nUpdated March 3 2025"
+ onCreate "if nuke.GUI:\n    try:\n        import stamps; stamps.wiredOnCreate()\n    except Exception:\n        pass\n"
+ knobChanged "if nuke.GUI:\n    try:\n        import stamps; stamps.wiredKnobChanged()\n    except:\n        pass"
+ autolabel "nuke.thisNode().knob(\"title\").value()"
+ tile_color 0x1000001
+ note_font_size 20
+ xpos -700
+ ypos 330
+ hide_input true
+ addUserKnob {20 wired_tab l "Wired Stamp"}
+ addUserKnob {26 identifier -STARTLINE +HIDDEN T wired}
+ addUserKnob {3 lockCallbacks l "" +STARTLINE +HIDDEN}
+ addUserKnob {6 toReconnect -STARTLINE +HIDDEN}
+ addUserKnob {1 title l Title: t "Displayed name on the Node Graph for this Stamp and its Anchor."}
+ title CG
+ addUserKnob {26 prev_title l "" +STARTLINE +HIDDEN T CG}
+ addUserKnob {26 tags l Tags: t "Tags of this stamp's Anchor. Click 'show anchor' to change them." T "<i>2D, input</i>"}
+ addUserKnob {26 backdrops l Backdrops: t "Labels of backdrop nodes that contain this stamp's Anchor." T <i>INPUTS</i>}
+ addUserKnob {26 line1 l "" +STARTLINE}
+ addUserKnob {6 postageStamp_show l "postage stamp" t "Enable the postage stamp thumbnail for this node." +STARTLINE}
+ addUserKnob {26 anchor_label l Anchor: T " "}
+ addUserKnob {22 show_anchor l " show anchor " t "Show the properties panel for this Stamp's Anchor." -STARTLINE T stamps.wiredShowAnchor()}
+ addUserKnob {22 zoom_anchor l "zoom anchor" t "Navigate to this Stamp's Anchor on the Node Graph." -STARTLINE T stamps.wiredZoomAnchor()}
+ addUserKnob {26 stamps_label l Stamps: T " "}
+ addUserKnob {22 zoomNext l " zoom next " t "Navigate to this Stamp's next sibling on the Node Graph." -STARTLINE T stamps.wiredZoomNext()}
+ addUserKnob {22 selectSimilar l " select similar " t "Select all similar Stamps to this one on the Node Graph." -STARTLINE T stamps.wiredSelectSimilar()}
+ addUserKnob {26 space_1 l "" +STARTLINE T " "}
+ addUserKnob {26 reconnect_label l Reconnect: t "Reconnect by the stored Anchor name." T " "}
+ addUserKnob {22 reconnect_this l this t "Reconnect this Stamp to its Anchor using the stored Anchor name." -STARTLINE T "n = nuke.thisNode()\ntry:\n    n.setInput(0, nuke.toNode(n.knob(\"anchor\").value()))\nexcept Exception:\n    nuke.message(\"Unable to reconnect.\")\ntry:\n    import stamps\n    stamps.wiredGetStyle(n)\nexcept Exception:\n    pass\n"}
+ addUserKnob {22 reconnect_similar l similar t "Reconnect this Stamp and similar ones using the stored anchor name." -STARTLINE T stamps.wiredReconnectSimilar()}
+ addUserKnob {22 reconnect_all l all t "Reconnect all Stamps to their Anchors using the stored names." -STARTLINE T stamps.wiredReconnectAll()}
+ addUserKnob {26 space_2 l "" +STARTLINE T " "}
+ addUserKnob {20 advanced_reconnection l "Advanced Reconnection" n 2}
+ addUserKnob {26 reconnect_by_title_label l "<font color=gold>By Title:" t "Reconnect by searching for a matching title." T " "}
+ addUserKnob {22 reconnect_by_title_this l this t "Find an Anchor that shares this Stamp's title and connect to it." -STARTLINE T stamps.wiredReconnectByTitle()}
+ addUserKnob {22 reconnect_by_title_similar l similar t "Find an Anchor by title and reconnect this Stamp and similar ones to it." -STARTLINE T stamps.wiredReconnectByTitleSimilar()}
+ addUserKnob {22 reconnect_by_title_selected l selected t "For each selected Stamp, reconnect using an Anchor that shares its title." -STARTLINE T stamps.wiredReconnectByTitleSelected()}
+ addUserKnob {26 reconnect_by_selection_label l "<font color=orangered>By Selection:" t "Force reconnect to a selected Anchor." T " "}
+ addUserKnob {22 reconnect_by_selection_this l this t "Force reconnect this Stamp to a selected Anchor." -STARTLINE T stamps.wiredReconnectBySelection()}
+ addUserKnob {22 reconnect_by_selection_similar l similar t "Force reconnect this Stamp and similar ones to a selected Anchor." -STARTLINE T stamps.wiredReconnectBySelectionSimilar()}
+ addUserKnob {22 reconnect_by_selection_selected l selected t "Force reconnect all selected Stamps to the selected Anchor." -STARTLINE T stamps.wiredReconnectBySelectionSelected()}
+ addUserKnob {1 anchor l Anchor}
+ anchor Anchor_CG
+ addUserKnob {6 auto_reconnect_by_title l "<font color=#ED9977>&nbsp; auto-reconnect by title" t "On copy-paste, auto-reconnect by title instead of stored Anchor name; turns off automatically." +STARTLINE}
+ addUserKnob {26 line2 l "" +STARTLINE}
+ addUserKnob {22 buttonHelp l Help -STARTLINE T stamps.showHelp()}
+ addUserKnob {26 version l " " t "Stamps by Adrian Pueyo and Alexey Kuchinski.\nUpdated March 3 2025." -STARTLINE T "<a href=\"http://www.nukepedia.com/gizmos/other/stamps\" style=\"color:#666;text-decoration: none;\"><span style=\"color:#666\"><big>Stamps v1.2</big></span></a>"}
+}
+AdjBBox {
+ numpixels {480 540}
+ name overscan_bbox
+ label "room for a sun\\noutside the frame"
+ xpos -700
+ ypos 400
+}
+Expression {
+ temp_name0 d
+ temp_expr0 sqrt(pow(x+.5-SUN_2D.px,2)+pow(y+.5-SUN_2D.py,2))/SUN_2D.radius_px
+ temp_name1 s
+ temp_expr1 SUN_2D.dz>0?SUN_2D.radiance*(0.4+0.6*(d<1?sqrt(1-d*d):0))*clamp((1-d)*SUN_2D.radius_px+.5):0
+ temp_name2 t
+ temp_expr2 clamp(1-a)
+ expr0 s*pow(t,.75)
+ expr1 s*t
+ expr2 s*pow(t,1.5)
+ expr3 a
+ name SUN_LIGHT
+ label "sun disc, real brightness, seen through\nthe atmosphere; alpha = what hides it"
+ xpos -700
+ ypos 480
+}
+NoOp {
+ name Anchor_SUN_LIGHT
+ help "Stamps by Adrian Pueyo and Alexey Kuchinski.\nUpdated March 3 2025"
+ onCreate "if nuke.GUI:\n    try:\n        import stamps; stamps.anchorOnCreate()\n    except:\n        pass"
+ knobChanged stamps.anchorKnobChanged()
+ autolabel "nuke.thisNode().knob(\"title\").value()"
+ tile_color 0xffffff01
+ note_font_size 20
+ xpos -700
+ ypos 580
+ addUserKnob {20 anchor_tab l "Anchor Stamp"}
+ addUserKnob {26 identifier -STARTLINE +HIDDEN T anchor}
+ addUserKnob {1 title l Title: t "Displayed name on the Node Graph for this Stamp and its Anchor.\nIMPORTANT: This is only for display purposes, and is different from the internal node name."}
+ title SUN_LIGHT
+ addUserKnob {26 prev_title l "" +STARTLINE +HIDDEN T SUN_LIGHT}
+ addUserKnob {26 prev_name l "" +STARTLINE +HIDDEN T Anchor_SUN_LIGHT}
+ addUserKnob {3 showing l "" +STARTLINE +HIDDEN}
+ addUserKnob {1 tags l Tags t "Comma-separated tags to help find this Anchor via the Stamp Selector."}
+ tags "2D, sun"
+ addUserKnob {26 line1 l "" +STARTLINE}
+ addUserKnob {26 stamps_label l Stamps: T " "}
+ addUserKnob {22 createStamp l new t "Create a new Stamp for this Anchor." -STARTLINE T stamps.stampCreateWired(nuke.thisNode())}
+ addUserKnob {22 selectStamps l select t "Select all of this Anchor's Stamps." -STARTLINE T stamps.wiredSelectSimilar(nuke.thisNode().name())}
+ addUserKnob {22 reconnectStamps l reconnect t "Reconnect all of this Anchor's Stamps." -STARTLINE T stamps.anchorReconnectWired()}
+ addUserKnob {22 zoomNext l "zoom next" t "Navigate to this Anchor's next Stamp on the Node Graph." -STARTLINE T stamps.wiredZoomNext(nuke.thisNode().name())}
+ addUserKnob {26 line2 l "" +STARTLINE}
+ addUserKnob {22 buttonHelp l Help -STARTLINE T stamps.showHelp()}
+ addUserKnob {26 version l " " t "Stamps by Adrian Pueyo and Alexey Kuchinski.\nUpdated March 3 2025." -STARTLINE T "<a href=\"http://www.nukepedia.com/gizmos/other/stamps\" style=\"color:#666;text-decoration: none;\"><span style=\"color:#666\"><big>Stamps v1.2</big></span></a>"}
+}
+set N5fc62900 [stack 0]
+Dot {
+ name sun_disc_out
+ xpos -666
+ ypos 683
+}
+Read {
+ inputs 0
+ file_type exr
+ file textures/stars/starmap_2020_16k_lin_srgb.exr
+ origset true
+ name STARMAP
+ label "NASA SVS Deep Star Maps 2020"
+ xpos -700
+ ypos -1320
+}
+NoOp {
+ name Anchor_STARMAP
+ help "Stamps by Adrian Pueyo and Alexey Kuchinski.\nUpdated March 3 2025"
+ onCreate "if nuke.GUI:\n    try:\n        import stamps; stamps.anchorOnCreate()\n    except:\n        pass"
+ knobChanged stamps.anchorKnobChanged()
+ autolabel "nuke.thisNode().knob(\"title\").value()"
+ tile_color 0xffffff01
+ note_font_size 20
+ xpos -700
+ ypos -1130
+ addUserKnob {20 anchor_tab l "Anchor Stamp"}
+ addUserKnob {26 identifier -STARTLINE +HIDDEN T anchor}
+ addUserKnob {1 title l Title: t "Displayed name on the Node Graph for this Stamp and its Anchor.\nIMPORTANT: This is only for display purposes, and is different from the internal node name."}
+ title STARMAP
+ addUserKnob {26 prev_title l "" +STARTLINE +HIDDEN T STARMAP}
+ addUserKnob {26 prev_name l "" +STARTLINE +HIDDEN T Anchor_STARMAP}
+ addUserKnob {3 showing l "" +STARTLINE +HIDDEN}
+ addUserKnob {1 tags l Tags t "Comma-separated tags to help find this Anchor via the Stamp Selector."}
+ tags "2D, input"
+ addUserKnob {26 line1 l "" +STARTLINE}
+ addUserKnob {26 stamps_label l Stamps: T " "}
+ addUserKnob {22 createStamp l new t "Create a new Stamp for this Anchor." -STARTLINE T stamps.stampCreateWired(nuke.thisNode())}
+ addUserKnob {22 selectStamps l select t "Select all of this Anchor's Stamps." -STARTLINE T stamps.wiredSelectSimilar(nuke.thisNode().name())}
+ addUserKnob {22 reconnectStamps l reconnect t "Reconnect all of this Anchor's Stamps." -STARTLINE T stamps.anchorReconnectWired()}
+ addUserKnob {22 zoomNext l "zoom next" t "Navigate to this Anchor's next Stamp on the Node Graph." -STARTLINE T stamps.wiredZoomNext(nuke.thisNode().name())}
+ addUserKnob {26 line2 l "" +STARTLINE}
+ addUserKnob {22 buttonHelp l Help -STARTLINE T stamps.showHelp()}
+ addUserKnob {26 version l " " t "Stamps by Adrian Pueyo and Alexey Kuchinski.\nUpdated March 3 2025." -STARTLINE T "<a href=\"http://www.nukepedia.com/gizmos/other/stamps\" style=\"color:#666;text-decoration: none;\"><span style=\"color:#666\"><big>Stamps v1.2</big></span></a>"}
+}
+PostageStamp {
+ name Stamp_STARMAP_sky
+ help "Stamps by Adrian Pueyo and Alexey Kuchinski.\nUpdated March 3 2025"
+ onCreate "if nuke.GUI:\n    try:\n        import stamps; stamps.wiredOnCreate()\n    except Exception:\n        pass\n"
+ knobChanged "if nuke.GUI:\n    try:\n        import stamps; stamps.wiredKnobChanged()\n    except:\n        pass"
+ autolabel "nuke.thisNode().knob(\"title\").value()"
+ tile_color 0x1000001
+ note_font_size 20
+ xpos -700
+ ypos -925
+ hide_input true
+ addUserKnob {20 wired_tab l "Wired Stamp"}
+ addUserKnob {26 identifier -STARTLINE +HIDDEN T wired}
+ addUserKnob {3 lockCallbacks l "" +STARTLINE +HIDDEN}
+ addUserKnob {6 toReconnect -STARTLINE +HIDDEN}
+ addUserKnob {1 title l Title: t "Displayed name on the Node Graph for this Stamp and its Anchor."}
+ title STARMAP
+ addUserKnob {26 prev_title l "" +STARTLINE +HIDDEN T STARMAP}
+ addUserKnob {26 tags l Tags: t "Tags of this stamp's Anchor. Click 'show anchor' to change them." T "<i>2D, input</i>"}
+ addUserKnob {26 backdrops l Backdrops: t "Labels of backdrop nodes that contain this stamp's Anchor." T "<i>STAR MAP</i>"}
+ addUserKnob {26 line1 l "" +STARTLINE}
+ addUserKnob {6 postageStamp_show l "postage stamp" t "Enable the postage stamp thumbnail for this node." +STARTLINE}
+ addUserKnob {26 anchor_label l Anchor: T " "}
+ addUserKnob {22 show_anchor l " show anchor " t "Show the properties panel for this Stamp's Anchor." -STARTLINE T stamps.wiredShowAnchor()}
+ addUserKnob {22 zoom_anchor l "zoom anchor" t "Navigate to this Stamp's Anchor on the Node Graph." -STARTLINE T stamps.wiredZoomAnchor()}
+ addUserKnob {26 stamps_label l Stamps: T " "}
+ addUserKnob {22 zoomNext l " zoom next " t "Navigate to this Stamp's next sibling on the Node Graph." -STARTLINE T stamps.wiredZoomNext()}
+ addUserKnob {22 selectSimilar l " select similar " t "Select all similar Stamps to this one on the Node Graph." -STARTLINE T stamps.wiredSelectSimilar()}
+ addUserKnob {26 space_1 l "" +STARTLINE T " "}
+ addUserKnob {26 reconnect_label l Reconnect: t "Reconnect by the stored Anchor name." T " "}
+ addUserKnob {22 reconnect_this l this t "Reconnect this Stamp to its Anchor using the stored Anchor name." -STARTLINE T "n = nuke.thisNode()\ntry:\n    n.setInput(0, nuke.toNode(n.knob(\"anchor\").value()))\nexcept Exception:\n    nuke.message(\"Unable to reconnect.\")\ntry:\n    import stamps\n    stamps.wiredGetStyle(n)\nexcept Exception:\n    pass\n"}
+ addUserKnob {22 reconnect_similar l similar t "Reconnect this Stamp and similar ones using the stored anchor name." -STARTLINE T stamps.wiredReconnectSimilar()}
+ addUserKnob {22 reconnect_all l all t "Reconnect all Stamps to their Anchors using the stored names." -STARTLINE T stamps.wiredReconnectAll()}
+ addUserKnob {26 space_2 l "" +STARTLINE T " "}
+ addUserKnob {20 advanced_reconnection l "Advanced Reconnection" n 2}
+ addUserKnob {26 reconnect_by_title_label l "<font color=gold>By Title:" t "Reconnect by searching for a matching title." T " "}
+ addUserKnob {22 reconnect_by_title_this l this t "Find an Anchor that shares this Stamp's title and connect to it." -STARTLINE T stamps.wiredReconnectByTitle()}
+ addUserKnob {22 reconnect_by_title_similar l similar t "Find an Anchor by title and reconnect this Stamp and similar ones to it." -STARTLINE T stamps.wiredReconnectByTitleSimilar()}
+ addUserKnob {22 reconnect_by_title_selected l selected t "For each selected Stamp, reconnect using an Anchor that shares its title." -STARTLINE T stamps.wiredReconnectByTitleSelected()}
+ addUserKnob {26 reconnect_by_selection_label l "<font color=orangered>By Selection:" t "Force reconnect to a selected Anchor." T " "}
+ addUserKnob {22 reconnect_by_selection_this l this t "Force reconnect this Stamp to a selected Anchor." -STARTLINE T stamps.wiredReconnectBySelection()}
+ addUserKnob {22 reconnect_by_selection_similar l similar t "Force reconnect this Stamp and similar ones to a selected Anchor." -STARTLINE T stamps.wiredReconnectBySelectionSimilar()}
+ addUserKnob {22 reconnect_by_selection_selected l selected t "Force reconnect all selected Stamps to the selected Anchor." -STARTLINE T stamps.wiredReconnectBySelectionSelected()}
+ addUserKnob {1 anchor l Anchor}
+ anchor Anchor_STARMAP
+ addUserKnob {6 auto_reconnect_by_title l "<font color=#ED9977>&nbsp; auto-reconnect by title" t "On copy-paste, auto-reconnect by title instead of stored Anchor name; turns off automatically." +STARTLINE}
+ addUserKnob {26 line2 l "" +STARTLINE}
+ addUserKnob {22 buttonHelp l Help -STARTLINE T stamps.showHelp()}
+ addUserKnob {26 version l " " t "Stamps by Adrian Pueyo and Alexey Kuchinski.\nUpdated March 3 2025." -STARTLINE T "<a href=\"http://www.nukepedia.com/gizmos/other/stamps\" style=\"color:#666;text-decoration: none;\"><span style=\"color:#666\"><big>Stamps v1.2</big></span></a>"}
+}
+push 0
+GeoSphere {
+ inputs 2
+ rows 90
+ columns 180
+ radius 1000
+ rot_order YXZ
+ rotate {{target_lat-90} {sidereal} 0}
+ scaling {-1 1 1}
+ name STAR_SPHERE
+ label "celestial sphere\npole = Earth axis at the target"
+ xpos -700
+ ypos -860
+ addUserKnob {20 sky}
+ addUserKnob {7 target_lat t "latitude under the camera target (orient_to_target_earth)" R 0 360}
+ target_lat 2.97
+ addUserKnob {7 sidereal t "spin of the sky around the pole, degrees (art-directed)" R 0 360}
+ sidereal 80
+}
+GeoTransform {
+ useMatrix true
+ matrix {
+  
+      {{SUN.world_matrix.0*SUN.world_matrix.0(ref_frame)+SUN.world_matrix.1*SUN.world_matrix.1(ref_frame)+SUN.world_matrix.2*SUN.world_matrix.2(ref_frame)} {SUN.world_matrix.0*SUN.world_matrix.4(ref_frame)+SUN.world_matrix.1*SUN.world_matrix.5(ref_frame)+SUN.world_matrix.2*SUN.world_matrix.6(ref_frame)} {SUN.world_matrix.0*SUN.world_matrix.8(ref_frame)+SUN.world_matrix.1*SUN.world_matrix.9(ref_frame)+SUN.world_matrix.2*SUN.world_matrix.10(ref_frame)} 0}
+      {{SUN.world_matrix.4*SUN.world_matrix.0(ref_frame)+SUN.world_matrix.5*SUN.world_matrix.1(ref_frame)+SUN.world_matrix.6*SUN.world_matrix.2(ref_frame)} {SUN.world_matrix.4*SUN.world_matrix.4(ref_frame)+SUN.world_matrix.5*SUN.world_matrix.5(ref_frame)+SUN.world_matrix.6*SUN.world_matrix.6(ref_frame)} {SUN.world_matrix.4*SUN.world_matrix.8(ref_frame)+SUN.world_matrix.5*SUN.world_matrix.9(ref_frame)+SUN.world_matrix.6*SUN.world_matrix.10(ref_frame)} 0}
+      {{SUN.world_matrix.8*SUN.world_matrix.0(ref_frame)+SUN.world_matrix.9*SUN.world_matrix.1(ref_frame)+SUN.world_matrix.10*SUN.world_matrix.2(ref_frame)} {SUN.world_matrix.8*SUN.world_matrix.4(ref_frame)+SUN.world_matrix.9*SUN.world_matrix.5(ref_frame)+SUN.world_matrix.10*SUN.world_matrix.6(ref_frame)} {SUN.world_matrix.8*SUN.world_matrix.8(ref_frame)+SUN.world_matrix.9*SUN.world_matrix.9(ref_frame)+SUN.world_matrix.10*SUN.world_matrix.10(ref_frame)} 0}
+      {0 0 0 1}
+ }
+ constraint_maintain_offset_frame 0
+ name sky_follows_sun
+ label "rotates the sky with the sun\n(sun fixed among the stars)"
+ xpos -700
+ ypos -780
+ addUserKnob {20 follow}
+ addUserKnob {3 ref_frame l "reference frame" t "frame at which the sky has the orientation set on STAR_SPHERE"}
+ ref_frame 1
+}
+Constant {
+ inputs 0
+ channels rgb
+ format "1920 1080 0 0 1920 1080 1 HD_1080"
+ name HD_BLACK
+ xpos -900
+ ypos -860
+}
+ScanlineRender2 {
+ inputs 2
+ camera_sample_mode 4(2x2)
+ camera_motion_blur false
+ camera_lens_blur false
+ object_motion_blur false
+ lighting_enable_mode off
+ name STARS
+ xpos -700
+ ypos -660
+}
+Grade {
+ blackpoint 0.05
+ white 2
+ name stars_gain
+ label "exposure of the sky:\nonly the brightest stars, dark space"
+ xpos -700
+ ypos -560
+}
+BlinkScript {
+ recompileCount 1
+ KernelDescription "3 \"StarMotionBlur\" iterate pixelWise 5748f7221ed90d7fb265937dacac8ab25b2f172f2485ae046ba0e38558d6116e 2 \"src\" Read Random \"dst\" Write Point 9 \"cam\" Float 16 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA== \"camOpen\" Float 16 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA== \"camClose\" Float 16 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA== \"sun\" Float 16 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA== \"sunOpen\" Float 16 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA== \"sunClose\" Float 16 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA== \"focal_px\" Float 1 AACgRA== \"shutter\" Float 1 AACAPg== \"samples\" Int 1 EAAAAA== 9 \"cam\" 16 1 Default \"camOpen\" 16 1 Default \"camClose\" 16 1 Default \"sun\" 16 1 Default \"sunOpen\" 16 1 Default \"sunClose\" 16 1 Default \"focalPx\" 1 1 Default \"shutter\" 1 1 Default \"samples\" 1 1 Default 0"
+ kernelSource "// Motion blur of the star sphere from the real camera and sky motion (the sky turns with the sun).\n// Each pixel's ray is moved through the shutter: d' = C'^T S' S^T C d, projected, and the image is\n// sampled along that path. Matrices are the USD world matrices (row-major, column vectors).\nkernel StarMotionBlur : ImageComputationKernel<ePixelWise>\n\{\n  Image<eRead, eAccessRandom, eEdgeClamped> src;\n  Image<eWrite> dst;\n  param:\n    float4x4 cam, camOpen, camClose, sun, sunOpen, sunClose;\n    float focalPx, shutter;\n    int samples;\n  void define() \{\n    defineParam(focalPx, \"focal_px\", 1280.0f);\n    defineParam(shutter, \"shutter\", 0.25f);   // frames\n    defineParam(samples, \"samples\", 16);\n  \}\n  float3 col(float4x4 m, int c) \{              // normalized column c of the 3x3 part\n    float3 v = float3(m\[0]\[c], m\[1]\[c], m\[2]\[c]);\n    return v / length(v);\n  \}\n  // world = M * local  -> local = M^T * world (rotation part only)\n  float3 toWorld(float4x4 m, float3 v) \{ return col(m, 0) * v.x + col(m, 1) * v.y + col(m, 2) * v.z; \}\n  float3 toLocal(float4x4 m, float3 w) \{ return float3(dot(col(m, 0), w), dot(col(m, 1), w), dot(col(m, 2), w)); \}\n  float2 project(float3 d, float2 c) \{ return float2(c.x + focalPx * d.x / -d.z, c.y + focalPx * d.y / -d.z); \}\n  float smp(float x, float y, int ch) \{\n    x -= 0.5f; y -= 0.5f;\n    float fx = floor(x); float fy = floor(y); float tx = x - fx; float ty = y - fy;\n    int x0 = clamp(int(fx), src.bounds.x1, src.bounds.x2 - 1); int x1 = clamp(int(fx) + 1, src.bounds.x1, src.bounds.x2 - 1);\n    int y0 = clamp(int(fy), src.bounds.y1, src.bounds.y2 - 1); int y1 = clamp(int(fy) + 1, src.bounds.y1, src.bounds.y2 - 1);\n    return (src(x0,y0,ch)*(1.0f-tx) + src(x1,y0,ch)*tx)*(1.0f-ty) + (src(x0,y1,ch)*(1.0f-tx) + src(x1,y1,ch)*tx)*ty;\n  \}\n  void process(int2 pos) \{\n    float2 c = float2(0.5f * float(src.bounds.x1 + src.bounds.x2), 0.5f * float(src.bounds.y1 + src.bounds.y2));\n    float2 p = float2(float(pos.x) + 0.5f, float(pos.y) + 0.5f);\n    float3 d = normalize(float3(p.x - c.x, p.y - c.y, -focalPx));\n    // sky direction of this ray now, then where that sky point is at shutter open / close\n    float3 s = toLocal(sun, toWorld(cam, d));\n    float2 pa = project(toLocal(camOpen, toWorld(sunOpen, s)), c);\n    float2 pb = project(toLocal(camClose, toWorld(sunClose, s)), c);\n    // gather: a star at p at time t sits at p - (pa - p) ... along the path, symmetric shutter\n    float2 va = p - (pa - p); float2 vb = p - (pb - p);\n    SampleType(dst) o; o\[0] = 0.0f; o\[1] = 0.0f; o\[2] = 0.0f; o\[3] = 0.0f;\n    int n = max(samples, 1);\n    for (int i = 0; i < n; i++) \{\n      float t = (float(i) + 0.5f) / float(n);\n      float2 q = va + (vb - va) * t;\n      for (int ch = 0; ch < 3; ch++) o\[ch] += smp(q.x, q.y, ch);\n    \}\n    o\[0] /= float(n); o\[1] /= float(n); o\[2] /= float(n);\n    dst() = o;\n  \}\n\};\n"
+ rebuild ""
+ StarMotionBlur_cam {
+  
+      {{CAM.world_matrix.0} {CAM.world_matrix.1} {CAM.world_matrix.2} {CAM.world_matrix.3}}
+      {{CAM.world_matrix.4} {CAM.world_matrix.5} {CAM.world_matrix.6} {CAM.world_matrix.7}}
+      {{CAM.world_matrix.8} {CAM.world_matrix.9} {CAM.world_matrix.10} {CAM.world_matrix.11}}
+      {{CAM.world_matrix.12} {CAM.world_matrix.13} {CAM.world_matrix.14} {CAM.world_matrix.15}}
+ }
+ StarMotionBlur_camOpen {
+  
+      {{CAM.world_matrix.0(frame-StarMotionBlur_shutter/2)} {CAM.world_matrix.1(frame-StarMotionBlur_shutter/2)} {CAM.world_matrix.2(frame-StarMotionBlur_shutter/2)} {CAM.world_matrix.3(frame-StarMotionBlur_shutter/2)}}
+      {{CAM.world_matrix.4(frame-StarMotionBlur_shutter/2)} {CAM.world_matrix.5(frame-StarMotionBlur_shutter/2)} {CAM.world_matrix.6(frame-StarMotionBlur_shutter/2)} {CAM.world_matrix.7(frame-StarMotionBlur_shutter/2)}}
+      {{CAM.world_matrix.8(frame-StarMotionBlur_shutter/2)} {CAM.world_matrix.9(frame-StarMotionBlur_shutter/2)} {CAM.world_matrix.10(frame-StarMotionBlur_shutter/2)} {CAM.world_matrix.11(frame-StarMotionBlur_shutter/2)}}
+      {{CAM.world_matrix.12(frame-StarMotionBlur_shutter/2)} {CAM.world_matrix.13(frame-StarMotionBlur_shutter/2)} {CAM.world_matrix.14(frame-StarMotionBlur_shutter/2)} {CAM.world_matrix.15(frame-StarMotionBlur_shutter/2)}}
+ }
+ StarMotionBlur_camClose {
+  
+      {{CAM.world_matrix.0(frame+StarMotionBlur_shutter/2)} {CAM.world_matrix.1(frame+StarMotionBlur_shutter/2)} {CAM.world_matrix.2(frame+StarMotionBlur_shutter/2)} {CAM.world_matrix.3(frame+StarMotionBlur_shutter/2)}}
+      {{CAM.world_matrix.4(frame+StarMotionBlur_shutter/2)} {CAM.world_matrix.5(frame+StarMotionBlur_shutter/2)} {CAM.world_matrix.6(frame+StarMotionBlur_shutter/2)} {CAM.world_matrix.7(frame+StarMotionBlur_shutter/2)}}
+      {{CAM.world_matrix.8(frame+StarMotionBlur_shutter/2)} {CAM.world_matrix.9(frame+StarMotionBlur_shutter/2)} {CAM.world_matrix.10(frame+StarMotionBlur_shutter/2)} {CAM.world_matrix.11(frame+StarMotionBlur_shutter/2)}}
+      {{CAM.world_matrix.12(frame+StarMotionBlur_shutter/2)} {CAM.world_matrix.13(frame+StarMotionBlur_shutter/2)} {CAM.world_matrix.14(frame+StarMotionBlur_shutter/2)} {CAM.world_matrix.15(frame+StarMotionBlur_shutter/2)}}
+ }
+ StarMotionBlur_sun {
+  
+      {{SUN.world_matrix.0} {SUN.world_matrix.1} {SUN.world_matrix.2} {SUN.world_matrix.3}}
+      {{SUN.world_matrix.4} {SUN.world_matrix.5} {SUN.world_matrix.6} {SUN.world_matrix.7}}
+      {{SUN.world_matrix.8} {SUN.world_matrix.9} {SUN.world_matrix.10} {SUN.world_matrix.11}}
+      {{SUN.world_matrix.12} {SUN.world_matrix.13} {SUN.world_matrix.14} {SUN.world_matrix.15}}
+ }
+ StarMotionBlur_sunOpen {
+  
+      {{SUN.world_matrix.0(frame-StarMotionBlur_shutter/2)} {SUN.world_matrix.1(frame-StarMotionBlur_shutter/2)} {SUN.world_matrix.2(frame-StarMotionBlur_shutter/2)} {SUN.world_matrix.3(frame-StarMotionBlur_shutter/2)}}
+      {{SUN.world_matrix.4(frame-StarMotionBlur_shutter/2)} {SUN.world_matrix.5(frame-StarMotionBlur_shutter/2)} {SUN.world_matrix.6(frame-StarMotionBlur_shutter/2)} {SUN.world_matrix.7(frame-StarMotionBlur_shutter/2)}}
+      {{SUN.world_matrix.8(frame-StarMotionBlur_shutter/2)} {SUN.world_matrix.9(frame-StarMotionBlur_shutter/2)} {SUN.world_matrix.10(frame-StarMotionBlur_shutter/2)} {SUN.world_matrix.11(frame-StarMotionBlur_shutter/2)}}
+      {{SUN.world_matrix.12(frame-StarMotionBlur_shutter/2)} {SUN.world_matrix.13(frame-StarMotionBlur_shutter/2)} {SUN.world_matrix.14(frame-StarMotionBlur_shutter/2)} {SUN.world_matrix.15(frame-StarMotionBlur_shutter/2)}}
+ }
+ StarMotionBlur_sunClose {
+  
+      {{SUN.world_matrix.0(frame+StarMotionBlur_shutter/2)} {SUN.world_matrix.1(frame+StarMotionBlur_shutter/2)} {SUN.world_matrix.2(frame+StarMotionBlur_shutter/2)} {SUN.world_matrix.3(frame+StarMotionBlur_shutter/2)}}
+      {{SUN.world_matrix.4(frame+StarMotionBlur_shutter/2)} {SUN.world_matrix.5(frame+StarMotionBlur_shutter/2)} {SUN.world_matrix.6(frame+StarMotionBlur_shutter/2)} {SUN.world_matrix.7(frame+StarMotionBlur_shutter/2)}}
+      {{SUN.world_matrix.8(frame+StarMotionBlur_shutter/2)} {SUN.world_matrix.9(frame+StarMotionBlur_shutter/2)} {SUN.world_matrix.10(frame+StarMotionBlur_shutter/2)} {SUN.world_matrix.11(frame+StarMotionBlur_shutter/2)}}
+      {{SUN.world_matrix.12(frame+StarMotionBlur_shutter/2)} {SUN.world_matrix.13(frame+StarMotionBlur_shutter/2)} {SUN.world_matrix.14(frame+StarMotionBlur_shutter/2)} {SUN.world_matrix.15(frame+StarMotionBlur_shutter/2)}}
+ }
+ StarMotionBlur_focal_px {{SUN_2D.f_px}}
+ StarMotionBlur_shutter 0.5
+ rebuild_finalise ""
+ name StarMotionBlur
+ label "motion blur: camera + sky motion\nover the shutter (frames)"
+ xpos -700
+ ypos -400
+}
+Group {
+ name cache_sky
+ knobChanged "k = nuke.thisKnob()\nif k.name() == 'use_cache':\n    nuke.thisNode()\['tile_color'].setValue(0xaa3333ff if k.value() else 0x7a7a7aff)"
+ tile_color 0x7a7a7aff
+ label "sky\n\[expr \{\[value use_cache] ? \{CACHED: reads from disk\} : \{live\}\}]"
+ xpos -700
+ ypos -180
+ addUserKnob {20 cache l "Layer cache"}
+ addUserKnob {6 use_cache l "use cache" t "read this layer from disk instead of computing it; upstream changes are ignored until you render the cache again" -STARTLINE}
+ addUserKnob {6 batch_cache l "also in batch renders" t "off: TOP / nuke -x renders always compute the layer live, so an old cache can't end up in the final" -STARTLINE}
+ addUserKnob {22 render_cache l "render cache (whole frame range)" T "# Renders in a fresh Nuke: in a session that was scrubbed the 3D sky can lag one frame behind.\nimport os, re, subprocess, time\ng = nuke.thisNode()\nfirst, last = \[int(nuke.root()\[k].value()) for k in ('first_frame', 'last_frame')]\ntmp = nuke.scriptSaveToTemp('%s_%d.nk' % (g.name(), time.time()))\ncmd = \[nuke.EXE_PATH, '-i', '-f', '-X', g.fullName() + '.CACHE_WRITE', tmp, '%d,%d' % (first, last)]\ntask = nuke.ProgressTask('render ' + g.name())\np = subprocess.Popen(cmd, env=dict(os.environ, COMP_CACHE='1'), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='replace')\nlog = \[]\nfor line in p.stdout:\n    log.append(line)\n    m = re.match(r'Frame (-?\\d+) \\((\\d+) of (\\d+)\\)', line)\n    if m:\n        task.setMessage('frame ' + m.group(1))\n        task.setProgress(100 * int(m.group(2)) // int(m.group(3)))\n    if task.isCancelled():\n        p.kill()\ncode = p.wait()\nos.remove(tmp)\ndel task\nif code:\n    nuke.message('Cache render failed or cancelled:\\n' + ''.join(log\[-15:]))\nelse:\n    g.node('CACHE_READ')\['reload'].execute()\n    g\['use_cache'].setValue(True)\n" +STARTLINE}
+}
+ Input {
+  inputs 0
+  name live
+  xpos 0
+ }
+set N5fc64880 [stack 0]
+ Write {
+  channels rgba
+  file "render/planets.nuke_precomp/\[value parent.name]/planets.\[value parent.name].ACEScg.####.exr"
+  file_type exr
+  first_part rgba
+  raw true
+  create_directories true
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  ocioColorspace scene_linear
+  display "sRGB - Display"
+  view "ACES 2.0 - SDR 100 nits (Rec.709)"
+  name CACHE_WRITE
+  label "on only while the cache button renders:\nnuke -x runs every enabled Write"
+  xpos -150
+  ypos 100
+  disable {{"!\[info exists env(COMP_CACHE)]"}}
+ }
+ Read {
+  inputs 0
+  file_type exr
+  file "render/planets.nuke_precomp/\[value parent.name]/planets.\[value parent.name].ACEScg.####.exr"
+  first {{root.first_frame}}
+  last {{root.last_frame}}
+  origfirst {{root.first_frame}}
+  origlast {{root.last_frame}}
+  raw true
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name CACHE_READ
+  xpos 150
+  ypos 100
+  disable {{LIVE_OR_CACHE.which==0}}
+ }
+push $N5fc64880
+ Switch {
+  inputs 2
+  which {{"parent.use_cache && (\$gui || parent.batch_cache)"}}
+  name LIVE_OR_CACHE
+  xpos 0
+  ypos 200
+ }
+ Output {
+  name out
+  xpos 0
+  ypos 300
+ }
+end_group
+Dot {
+ name sky_out
+ xpos -666
+ ypos 15
+}
+push $N5fc62480
+MergeExpression {
+ inputs 2
+ expr0 Br+Ar*pow(clamp(1-Ba),0.75)
+ expr1 Bg+Ag*pow(clamp(1-Ba),1)
+ expr2 Bb+Ab*pow(clamp(1-Ba),1.5)
+ expr3 1
+ name sky_under_CG
+ label "sky (A) behind the CG (B), seen through\nthe atmosphere: blue absorbed more than red"
+ xpos 0
+}
+Merge2 {
+ inputs 2
+ operation plus
+ bbox B
+ output rgb
+ name add_sun
+ xpos 0
+ ypos 680
+}
+Dot {
+ name SCENE
+ xpos 34
+ ypos 803
+}
+set N5fc65a80 [stack 0]
+BlinkScript {
+ recompileCount 1
+ KernelDescription "3 \"AnamorphicLens\" iterate pixelWise 83031e3c9751bc2b6ee146f7e7b0213dcf836242a70b02619175793677f5e4c6 2 \"src\" Read Random \"dst\" Write Point 9 \"distortion_x\" Float 1 KVwPvQ== \"distortion_y\" Float 1 vHSTvA== \"distortion_4th\" Float 1 bxKDOw== \"scale_to_fill\" Float 1 AACAPw== \"lateral_ca_px\" Float 1 zczMPg== \"edge_defocus_px\" Float 1 AAAgQA== \"defocus_falloff\" Float 1 AADAPw== \"bokeh_squeeze\" Float 1 mpkZPw== \"vignette\" Float 1 MzOzPg== 9 \"kx2\" 1 1 Default \"ky2\" 1 1 Default \"k4\" 1 1 Default \"overscan\" 1 1 Default \"ca\" 1 1 Default \"edgeSoft\" 1 1 Default \"defocusPow\" 1 1 Default \"bokehSqueeze\" 1 1 Default \"vignette\" 1 1 Default 2 \"c\" Float 2 1 AAAAAAAAAAA= \"hw\" Float 1 1 AAAAAA=="
+ kernelSource "// Cooke Anamorphic/i FF+ 1.8x style optics: different distortion in x and y, lateral chromatic\n// aberration, edge defocus (oval bokeh growing to the corners) and vignetting. One resample for everything.\nkernel AnamorphicLens : ImageComputationKernel<ePixelWise>\n\{\n  Image<eRead, eAccessRandom, eEdgeClamped> src;\n  Image<eWrite> dst;\n  param:\n    float kx2, ky2, k4, overscan, ca, edgeSoft, defocusPow, bokehSqueeze, vignette;\n  local:\n    float2 c; float hw;\n  void define() \{\n    defineParam(kx2, \"distortion_x\", -0.035f);\n    defineParam(ky2, \"distortion_y\", -0.018f);\n    defineParam(k4, \"distortion_4th\", 0.004f);\n    defineParam(overscan, \"scale_to_fill\", 1.0f);\n    defineParam(ca, \"lateral_ca_px\", 0.4f);\n    defineParam(edgeSoft, \"edge_defocus_px\", 2.5f);    // blur radius at the frame corners\n    defineParam(defocusPow, \"defocus_falloff\", 1.5f);  // higher = sharp further out\n    defineParam(bokehSqueeze, \"bokeh_squeeze\", 0.6f);  // oval bokeh: width / height\n    defineParam(vignette, \"vignette\", 0.35f);\n  \}\n  void init() \{\n    c = float2(0.5f * float(src.bounds.x1 + src.bounds.x2), 0.5f * float(src.bounds.y1 + src.bounds.y2));\n    hw = 0.5f * float(src.bounds.x2 - src.bounds.x1);\n  \}\n  float smp(float x, float y, int ch) \{\n    x -= 0.5f; y -= 0.5f;\n    float fx = floor(x); float fy = floor(y);\n    float tx = x - fx; float ty = y - fy;\n    int x0 = clamp(int(fx), src.bounds.x1, src.bounds.x2 - 1); int x1 = clamp(int(fx) + 1, src.bounds.x1, src.bounds.x2 - 1);\n    int y0 = clamp(int(fy), src.bounds.y1, src.bounds.y2 - 1); int y1 = clamp(int(fy) + 1, src.bounds.y1, src.bounds.y2 - 1);\n    return (src(x0,y0,ch)*(1.0f-tx) + src(x1,y0,ch)*tx)*(1.0f-ty) + (src(x0,y1,ch)*(1.0f-tx) + src(x1,y1,ch)*tx)*ty;\n  \}\n  void process(int2 pos) \{\n    float2 p = float2((float(pos.x) + 0.5f - c.x) / hw, (float(pos.y) + 0.5f - c.y) / hw);\n    float r2 = p.x*p.x + p.y*p.y;\n    // barrel: output pixel looks further out in the source; scale_to_fill keeps the corners inside\n    float sx = (1.0f - kx2*r2 + k4*r2*r2) / overscan;\n    float sy = (1.0f - ky2*r2 + k4*r2*r2) / overscan;\n    float blur = edgeSoft * pow(r2 / 1.316f, defocusPow);   // r2 = 1.316 at the corners\n    SampleType(dst) o; o\[3] = 1.0f;\n    for (int ch = 0; ch < 3; ch++) \{\n      float m = 1.0f + (float(ch) - 1.0f) * ca * r2 / hw;\n      float X = p.x*sx*m*hw + c.x; float Y = p.y*sy*m*hw + c.y;\n      float v = 0.0f;\n      if (blur < 0.3f) v = smp(X, Y, ch);\n      else \{\n        // 24-tap golden-angle disc, oval: anamorphic bokeh is taller than wide\n        for (int i = 0; i < 24; i++) \{\n          float rr = sqrt((float(i) + 0.5f) / 24.0f) * blur; float a = float(i) * 2.39996f;\n          v += smp(X + cos(a) * rr * bokehSqueeze, Y + sin(a) * rr, ch);\n        \}\n        v /= 24.0f;\n      \}\n      o\[ch] = v;\n    \}\n    float cs = 1.0f / (1.0f + 0.5625f * r2);            // cos^2 at the 73.7 deg field\n    float vg = 1.0f + vignette * (cs*cs - 1.0f);\n    o\[0] *= vg; o\[1] *= vg; o\[2] *= vg;\n    dst() = o;\n  \}\n\};\n"
+ rebuild ""
+ AnamorphicLens_distortion_x -0.008
+ AnamorphicLens_distortion_y -0.004
+ AnamorphicLens_distortion_4th 0
+ AnamorphicLens_scale_to_fill {{1-AnamorphicLens.AnamorphicLens_distortion_x*1.316}}
+ rebuild_finalise ""
+ name AnamorphicLens
+ label "the scene through the glass: distortion,\nCA, edge softness, vignette"
+ xpos 0
+ ypos 1130
+}
+NoOp {
+ name Anchor_LENS_IMAGE
+ help "Stamps by Adrian Pueyo and Alexey Kuchinski.\nUpdated March 3 2025"
+ onCreate "if nuke.GUI:\n    try:\n        import stamps; stamps.anchorOnCreate()\n    except:\n        pass"
+ knobChanged stamps.anchorKnobChanged()
+ autolabel "nuke.thisNode().knob(\"title\").value()"
+ tile_color 0xffffff01
+ note_font_size 20
+ xpos 0
+ ypos 1260
+ addUserKnob {20 anchor_tab l "Anchor Stamp"}
+ addUserKnob {26 identifier -STARTLINE +HIDDEN T anchor}
+ addUserKnob {1 title l Title: t "Displayed name on the Node Graph for this Stamp and its Anchor.\nIMPORTANT: This is only for display purposes, and is different from the internal node name."}
+ title LENS_IMAGE
+ addUserKnob {26 prev_title l "" +STARTLINE +HIDDEN T LENS_IMAGE}
+ addUserKnob {26 prev_name l "" +STARTLINE +HIDDEN T Anchor_LENS_IMAGE}
+ addUserKnob {3 showing l "" +STARTLINE +HIDDEN}
+ addUserKnob {1 tags l Tags t "Comma-separated tags to help find this Anchor via the Stamp Selector."}
+ tags "2D, lens"
+ addUserKnob {26 line1 l "" +STARTLINE}
+ addUserKnob {26 stamps_label l Stamps: T " "}
+ addUserKnob {22 createStamp l new t "Create a new Stamp for this Anchor." -STARTLINE T stamps.stampCreateWired(nuke.thisNode())}
+ addUserKnob {22 selectStamps l select t "Select all of this Anchor's Stamps." -STARTLINE T stamps.wiredSelectSimilar(nuke.thisNode().name())}
+ addUserKnob {22 reconnectStamps l reconnect t "Reconnect all of this Anchor's Stamps." -STARTLINE T stamps.anchorReconnectWired()}
+ addUserKnob {22 zoomNext l "zoom next" t "Navigate to this Anchor's next Stamp on the Node Graph." -STARTLINE T stamps.wiredZoomNext(nuke.thisNode().name())}
+ addUserKnob {26 line2 l "" +STARTLINE}
+ addUserKnob {22 buttonHelp l Help -STARTLINE T stamps.showHelp()}
+ addUserKnob {26 version l " " t "Stamps by Adrian Pueyo and Alexey Kuchinski.\nUpdated March 3 2025." -STARTLINE T "<a href=\"http://www.nukepedia.com/gizmos/other/stamps\" style=\"color:#666;text-decoration: none;\"><span style=\"color:#666\"><big>Stamps v1.2</big></span></a>"}
+}
+set N5fdac000 [stack 0]
+PostageStamp {
+ name Stamp_LENS_IMAGE_glow
+ help "Stamps by Adrian Pueyo and Alexey Kuchinski.\nUpdated March 3 2025"
+ onCreate "if nuke.GUI:\n    try:\n        import stamps; stamps.wiredOnCreate()\n    except Exception:\n        pass\n"
+ knobChanged "if nuke.GUI:\n    try:\n        import stamps; stamps.wiredKnobChanged()\n    except:\n        pass"
+ autolabel "nuke.thisNode().knob(\"title\").value()"
+ tile_color 0x1000001
+ note_font_size 20
+ xpos 750
+ ypos 3760
+ hide_input true
+ addUserKnob {20 wired_tab l "Wired Stamp"}
+ addUserKnob {26 identifier -STARTLINE +HIDDEN T wired}
+ addUserKnob {3 lockCallbacks l "" +STARTLINE +HIDDEN}
+ addUserKnob {6 toReconnect -STARTLINE +HIDDEN}
+ addUserKnob {1 title l Title: t "Displayed name on the Node Graph for this Stamp and its Anchor."}
+ title LENS_IMAGE
+ addUserKnob {26 prev_title l "" +STARTLINE +HIDDEN T LENS_IMAGE}
+ addUserKnob {26 tags l Tags: t "Tags of this stamp's Anchor. Click 'show anchor' to change them." T "<i>2D, lens</i>"}
+ addUserKnob {26 backdrops l Backdrops: t "Labels of backdrop nodes that contain this stamp's Anchor." +HIDDEN T " "}
+ addUserKnob {26 line1 l "" +STARTLINE}
+ addUserKnob {6 postageStamp_show l "postage stamp" t "Enable the postage stamp thumbnail for this node." +STARTLINE}
+ addUserKnob {26 anchor_label l Anchor: T " "}
+ addUserKnob {22 show_anchor l " show anchor " t "Show the properties panel for this Stamp's Anchor." -STARTLINE T stamps.wiredShowAnchor()}
+ addUserKnob {22 zoom_anchor l "zoom anchor" t "Navigate to this Stamp's Anchor on the Node Graph." -STARTLINE T stamps.wiredZoomAnchor()}
+ addUserKnob {26 stamps_label l Stamps: T " "}
+ addUserKnob {22 zoomNext l " zoom next " t "Navigate to this Stamp's next sibling on the Node Graph." -STARTLINE T stamps.wiredZoomNext()}
+ addUserKnob {22 selectSimilar l " select similar " t "Select all similar Stamps to this one on the Node Graph." -STARTLINE T stamps.wiredSelectSimilar()}
+ addUserKnob {26 space_1 l "" +STARTLINE T " "}
+ addUserKnob {26 reconnect_label l Reconnect: t "Reconnect by the stored Anchor name." T " "}
+ addUserKnob {22 reconnect_this l this t "Reconnect this Stamp to its Anchor using the stored Anchor name." -STARTLINE T "n = nuke.thisNode()\ntry:\n    n.setInput(0, nuke.toNode(n.knob(\"anchor\").value()))\nexcept Exception:\n    nuke.message(\"Unable to reconnect.\")\ntry:\n    import stamps\n    stamps.wiredGetStyle(n)\nexcept Exception:\n    pass\n"}
+ addUserKnob {22 reconnect_similar l similar t "Reconnect this Stamp and similar ones using the stored anchor name." -STARTLINE T stamps.wiredReconnectSimilar()}
+ addUserKnob {22 reconnect_all l all t "Reconnect all Stamps to their Anchors using the stored names." -STARTLINE T stamps.wiredReconnectAll()}
+ addUserKnob {26 space_2 l "" +STARTLINE T " "}
+ addUserKnob {20 advanced_reconnection l "Advanced Reconnection" n 2}
+ addUserKnob {26 reconnect_by_title_label l "<font color=gold>By Title:" t "Reconnect by searching for a matching title." T " "}
+ addUserKnob {22 reconnect_by_title_this l this t "Find an Anchor that shares this Stamp's title and connect to it." -STARTLINE T stamps.wiredReconnectByTitle()}
+ addUserKnob {22 reconnect_by_title_similar l similar t "Find an Anchor by title and reconnect this Stamp and similar ones to it." -STARTLINE T stamps.wiredReconnectByTitleSimilar()}
+ addUserKnob {22 reconnect_by_title_selected l selected t "For each selected Stamp, reconnect using an Anchor that shares its title." -STARTLINE T stamps.wiredReconnectByTitleSelected()}
+ addUserKnob {26 reconnect_by_selection_label l "<font color=orangered>By Selection:" t "Force reconnect to a selected Anchor." T " "}
+ addUserKnob {22 reconnect_by_selection_this l this t "Force reconnect this Stamp to a selected Anchor." -STARTLINE T stamps.wiredReconnectBySelection()}
+ addUserKnob {22 reconnect_by_selection_similar l similar t "Force reconnect this Stamp and similar ones to a selected Anchor." -STARTLINE T stamps.wiredReconnectBySelectionSimilar()}
+ addUserKnob {22 reconnect_by_selection_selected l selected t "Force reconnect all selected Stamps to the selected Anchor." -STARTLINE T stamps.wiredReconnectBySelectionSelected()}
+ addUserKnob {1 anchor l Anchor}
+ anchor Anchor_LENS_IMAGE
+ addUserKnob {6 auto_reconnect_by_title l "<font color=#ED9977>&nbsp; auto-reconnect by title" t "On copy-paste, auto-reconnect by title instead of stored Anchor name; turns off automatically." +STARTLINE}
+ addUserKnob {26 line2 l "" +STARTLINE}
+ addUserKnob {22 buttonHelp l Help -STARTLINE T stamps.showHelp()}
+ addUserKnob {26 version l " " t "Stamps by Adrian Pueyo and Alexey Kuchinski.\nUpdated March 3 2025." -STARTLINE T "<a href=\"http://www.nukepedia.com/gizmos/other/stamps\" style=\"color:#666;text-decoration: none;\"><span style=\"color:#666\"><big>Stamps v1.2</big></span></a>"}
+}
+Expression {
+ temp_name0 m
+ temp_expr0 SUN_2D.dz>0&&sqrt(pow(x+.5-SUN_2D.lens_px,2)+pow(y+.5-SUN_2D.lens_py,2))<1.5*SUN_2D.radius_px+3?0:1
+ expr0 r*m
+ expr1 g*m
+ expr2 b*m
+ name mask_out_sun
+ label "the sun has its own glare layers"
+ xpos 750
+ ypos 3820
+}
+Clamp {
+ channels rgb
+ maximum 30
+ name glow_source
+ label "bright parts of the image, clamped"
+ xpos 750
+ ypos 3890
+}
+set N5fd44800 [stack 0]
+Expression {
+ expr0 max(r-threshold,0)
+ expr1 max(g-threshold,0)
+ expr2 max(b-threshold,0)
+ name streak_source
+ xpos 600
+ ypos 3980
+ addUserKnob {20 User}
+ addUserKnob {7 threshold R 0 20}
+ threshold 2
+}
+Blur {
+ channels rgb
+ size {500 1.5}
+ filter triangle
+ name streak_blur
+ xpos 600
+ ypos 4070
+}
+Multiply {
+ channels rgb
+ value {0.25 0.5 1 1}
+ name streak_tint
+ label "blue coating streak"
+ xpos 600
+ ypos 4150
+}
+push $N5fd44800
+Blur {
+ channels rgb
+ size 220
+ name bloom_220
+ xpos 750
+ ypos 4070
+}
+Multiply {
+ channels rgb
+ value 0.006
+ name bloom_220_gain
+ xpos 750
+ ypos 4150
+}
+push $N5fd44800
+Blur {
+ channels rgb
+ size 45
+ name bloom_45
+ xpos 900
+ ypos 4070
+}
+Multiply {
+ channels rgb
+ value 0.02
+ name bloom_45_gain
+ xpos 900
+ ypos 4150
+}
+push $N5fd44800
+Blur {
+ channels rgb
+ size 10
+ name bloom_10
+ xpos 1050
+ ypos 4070
+}
+Multiply {
+ channels rgb
+ value 0.05
+ name bloom_10_gain
+ xpos 1050
+ ypos 4150
+}
+Merge2 {
+ inputs 2
+ operation plus
+ output rgb
+ name add_bloom_m
+ xpos 900
+ ypos 4280
+}
+Merge2 {
+ inputs 2
+ operation plus
+ output rgb
+ name add_bloom_l
+ xpos 750
+ ypos 4330
+}
+Merge2 {
+ inputs 2
+ operation plus
+ output rgb
+ name add_streak
+ xpos 600
+ ypos 4380
+}
+Group {
+ name cache_glow
+ knobChanged "k = nuke.thisKnob()\nif k.name() == 'use_cache':\n    nuke.thisNode()\['tile_color'].setValue(0xaa3333ff if k.value() else 0x7a7a7aff)"
+ tile_color 0x7a7a7aff
+ label "glow\n\[expr \{\[value use_cache] ? \{CACHED: reads from disk\} : \{live\}\}]"
+ xpos 600
+ ypos 4520
+ addUserKnob {20 cache l "Layer cache"}
+ addUserKnob {6 use_cache l "use cache" t "read this layer from disk instead of computing it; upstream changes are ignored until you render the cache again" -STARTLINE}
+ addUserKnob {6 batch_cache l "also in batch renders" t "off: TOP / nuke -x renders always compute the layer live, so an old cache can't end up in the final" -STARTLINE}
+ addUserKnob {22 render_cache l "render cache (whole frame range)" T "# Renders in a fresh Nuke: in a session that was scrubbed the 3D sky can lag one frame behind.\nimport os, re, subprocess, time\ng = nuke.thisNode()\nfirst, last = \[int(nuke.root()\[k].value()) for k in ('first_frame', 'last_frame')]\ntmp = nuke.scriptSaveToTemp('%s_%d.nk' % (g.name(), time.time()))\ncmd = \[nuke.EXE_PATH, '-i', '-f', '-X', g.fullName() + '.CACHE_WRITE', tmp, '%d,%d' % (first, last)]\ntask = nuke.ProgressTask('render ' + g.name())\np = subprocess.Popen(cmd, env=dict(os.environ, COMP_CACHE='1'), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='replace')\nlog = \[]\nfor line in p.stdout:\n    log.append(line)\n    m = re.match(r'Frame (-?\\d+) \\((\\d+) of (\\d+)\\)', line)\n    if m:\n        task.setMessage('frame ' + m.group(1))\n        task.setProgress(100 * int(m.group(2)) // int(m.group(3)))\n    if task.isCancelled():\n        p.kill()\ncode = p.wait()\nos.remove(tmp)\ndel task\nif code:\n    nuke.message('Cache render failed or cancelled:\\n' + ''.join(log\[-15:]))\nelse:\n    g.node('CACHE_READ')\['reload'].execute()\n    g\['use_cache'].setValue(True)\n" +STARTLINE}
+}
+ Input {
+  inputs 0
+  name live
+  xpos 0
+ }
+set N5fdac480 [stack 0]
+ Write {
+  channels rgba
+  file "render/planets.nuke_precomp/\[value parent.name]/planets.\[value parent.name].ACEScg.####.exr"
+  file_type exr
+  first_part rgba
+  raw true
+  create_directories true
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  ocioColorspace scene_linear
+  display "sRGB - Display"
+  view "ACES 2.0 - SDR 100 nits (Rec.709)"
+  name CACHE_WRITE
+  label "on only while the cache button renders:\nnuke -x runs every enabled Write"
+  xpos -150
+  ypos 100
+  disable {{"!\[info exists env(COMP_CACHE)]"}}
+ }
+ Read {
+  inputs 0
+  file_type exr
+  file "render/planets.nuke_precomp/\[value parent.name]/planets.\[value parent.name].ACEScg.####.exr"
+  first {{root.first_frame}}
+  last {{root.last_frame}}
+  origfirst {{root.first_frame}}
+  origlast {{root.last_frame}}
+  raw true
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name CACHE_READ
+  xpos 150
+  ypos 100
+  disable {{LIVE_OR_CACHE.which==0}}
+ }
+push $N5fdac480
+ Switch {
+  inputs 2
+  which {{"parent.use_cache && (\$gui || parent.batch_cache)"}}
+  name LIVE_OR_CACHE
+  xpos 0
+  ypos 200
+ }
+ Output {
+  name out
+  xpos 0
+  ypos 300
+ }
+end_group
+set N5fcd1c00 [stack 0]
+Dot {
+ name glow_out
+ xpos 634
+ ypos 4633
+}
+push $N5fc62900
+PostageStamp {
+ name Stamp_SUN_glare
+ help "Stamps by Adrian Pueyo and Alexey Kuchinski.\nUpdated March 3 2025"
+ onCreate "if nuke.GUI:\n    try:\n        import stamps; stamps.wiredOnCreate()\n    except Exception:\n        pass\n"
+ knobChanged "if nuke.GUI:\n    try:\n        import stamps; stamps.wiredKnobChanged()\n    except:\n        pass"
+ autolabel "nuke.thisNode().knob(\"title\").value()"
+ tile_color 0x1000001
+ note_font_size 20
+ xpos 900
+ ypos 2610
+ hide_input true
+ addUserKnob {20 wired_tab l "Wired Stamp"}
+ addUserKnob {26 identifier -STARTLINE +HIDDEN T wired}
+ addUserKnob {3 lockCallbacks l "" +STARTLINE +HIDDEN}
+ addUserKnob {6 toReconnect -STARTLINE +HIDDEN}
+ addUserKnob {1 title l Title: t "Displayed name on the Node Graph for this Stamp and its Anchor."}
+ title SUN_LIGHT
+ addUserKnob {26 prev_title l "" +STARTLINE +HIDDEN T SUN_LIGHT}
+ addUserKnob {26 tags l Tags: t "Tags of this stamp's Anchor. Click 'show anchor' to change them." T "<i>2D, sun</i>"}
+ addUserKnob {26 backdrops l Backdrops: t "Labels of backdrop nodes that contain this stamp's Anchor." +HIDDEN T " "}
+ addUserKnob {26 line1 l "" +STARTLINE}
+ addUserKnob {6 postageStamp_show l "postage stamp" t "Enable the postage stamp thumbnail for this node." +STARTLINE}
+ addUserKnob {26 anchor_label l Anchor: T " "}
+ addUserKnob {22 show_anchor l " show anchor " t "Show the properties panel for this Stamp's Anchor." -STARTLINE T stamps.wiredShowAnchor()}
+ addUserKnob {22 zoom_anchor l "zoom anchor" t "Navigate to this Stamp's Anchor on the Node Graph." -STARTLINE T stamps.wiredZoomAnchor()}
+ addUserKnob {26 stamps_label l Stamps: T " "}
+ addUserKnob {22 zoomNext l " zoom next " t "Navigate to this Stamp's next sibling on the Node Graph." -STARTLINE T stamps.wiredZoomNext()}
+ addUserKnob {22 selectSimilar l " select similar " t "Select all similar Stamps to this one on the Node Graph." -STARTLINE T stamps.wiredSelectSimilar()}
+ addUserKnob {26 space_1 l "" +STARTLINE T " "}
+ addUserKnob {26 reconnect_label l Reconnect: t "Reconnect by the stored Anchor name." T " "}
+ addUserKnob {22 reconnect_this l this t "Reconnect this Stamp to its Anchor using the stored Anchor name." -STARTLINE T "n = nuke.thisNode()\ntry:\n    n.setInput(0, nuke.toNode(n.knob(\"anchor\").value()))\nexcept Exception:\n    nuke.message(\"Unable to reconnect.\")\ntry:\n    import stamps\n    stamps.wiredGetStyle(n)\nexcept Exception:\n    pass\n"}
+ addUserKnob {22 reconnect_similar l similar t "Reconnect this Stamp and similar ones using the stored anchor name." -STARTLINE T stamps.wiredReconnectSimilar()}
+ addUserKnob {22 reconnect_all l all t "Reconnect all Stamps to their Anchors using the stored names." -STARTLINE T stamps.wiredReconnectAll()}
+ addUserKnob {26 space_2 l "" +STARTLINE T " "}
+ addUserKnob {20 advanced_reconnection l "Advanced Reconnection" n 2}
+ addUserKnob {26 reconnect_by_title_label l "<font color=gold>By Title:" t "Reconnect by searching for a matching title." T " "}
+ addUserKnob {22 reconnect_by_title_this l this t "Find an Anchor that shares this Stamp's title and connect to it." -STARTLINE T stamps.wiredReconnectByTitle()}
+ addUserKnob {22 reconnect_by_title_similar l similar t "Find an Anchor by title and reconnect this Stamp and similar ones to it." -STARTLINE T stamps.wiredReconnectByTitleSimilar()}
+ addUserKnob {22 reconnect_by_title_selected l selected t "For each selected Stamp, reconnect using an Anchor that shares its title." -STARTLINE T stamps.wiredReconnectByTitleSelected()}
+ addUserKnob {26 reconnect_by_selection_label l "<font color=orangered>By Selection:" t "Force reconnect to a selected Anchor." T " "}
+ addUserKnob {22 reconnect_by_selection_this l this t "Force reconnect this Stamp to a selected Anchor." -STARTLINE T stamps.wiredReconnectBySelection()}
+ addUserKnob {22 reconnect_by_selection_similar l similar t "Force reconnect this Stamp and similar ones to a selected Anchor." -STARTLINE T stamps.wiredReconnectBySelectionSimilar()}
+ addUserKnob {22 reconnect_by_selection_selected l selected t "Force reconnect all selected Stamps to the selected Anchor." -STARTLINE T stamps.wiredReconnectBySelectionSelected()}
+ addUserKnob {1 anchor l Anchor}
+ anchor Anchor_SUN_LIGHT
+ addUserKnob {6 auto_reconnect_by_title l "<font color=#ED9977>&nbsp; auto-reconnect by title" t "On copy-paste, auto-reconnect by title instead of stored Anchor name; turns off automatically." +STARTLINE}
+ addUserKnob {26 line2 l "" +STARTLINE}
+ addUserKnob {22 buttonHelp l Help -STARTLINE T stamps.showHelp()}
+ addUserKnob {26 version l " " t "Stamps by Adrian Pueyo and Alexey Kuchinski.\nUpdated March 3 2025." -STARTLINE T "<a href=\"http://www.nukepedia.com/gizmos/other/stamps\" style=\"color:#666;text-decoration: none;\"><span style=\"color:#666\"><big>Stamps v1.2</big></span></a>"}
+}
+Crop {
+ box {0 0 {root.width} {root.height}}
+ name crop_to_frame
+ xpos 900
+ ypos 2670
+}
+BlinkScript {
+ recompileCount 2
+ KernelDescription "3 \"SunFlux\" iterate pixelWise abddfce7215f028ddbe9d8c353944b2571309929bcb946c0f055082598811718 2 \"src\" Read Random \"dst\" Write Point 7 \"sun\" Float 2 AABwRAAAB0Q= \"sun_in_front\" Float 1 AACAPw== \"radiance\" Float 1 AAB6RA== \"sun_radius\" Float 1 AADAQA== \"offscreen_falloff\" Float 1 AIA7RQ== \"center_boost\" Float 1 AAAAQA== \"center_radius\" Float 1 AAAAPw== 7 \"sun\" 2 1 Default \"sunInFront\" 1 1 Default \"radiance\" 1 1 Default \"sunRadius\" 1 1 Default \"offscreenFalloff\" 1 1 Default \"centerBoost\" 1 1 Default \"centerRadius\" 1 1 Default 0"
+ kernelSource "// Light of the visible sun for the glare layers: red = flux, green = boost near the frame centre.\n// Input src: CG plate, its alpha hides the sun; the sky outside the plate counts as clear.\nkernel SunFlux : ImageComputationKernel<ePixelWise>\n\{\n  Image<eRead, eAccessRandom, eEdgeClamped> src;\n  Image<eWrite> dst;\n  param:\n    float2 sun;\n    float sunInFront;\n    float radiance;\n    float sunRadius;\n    float offscreenFalloff;\n    float centerBoost;\n    float centerRadius;\n  void define() \{\n    defineParam(sun, \"sun\", float2(960.0f, 540.0f));  // px\n    defineParam(sunInFront, \"sun_in_front\", 1.0f);\n    defineParam(radiance, \"radiance\", 1000.0f);  // scene linear\n    defineParam(sunRadius, \"sun_radius\", 6.0f);  // px\n    defineParam(offscreenFalloff, \"offscreen_falloff\", 3000.0f);\n    defineParam(centerBoost, \"center_boost\", 2.0f);  // corona, halo, glow, veil\n    defineParam(centerRadius, \"center_radius\", 0.5f);\n  \}\n  float transmittance() \{\n    int r = max(1, int(sunRadius)); int st = max(1, r / 2);\n    float a = 0.0f; float n = 0.0f;\n    for (int y = -r; y <= r; y += st) for (int x = -r; x <= r; x += st) \{\n      int ix = int(floor(sun.x)) + x; int iy = int(floor(sun.y)) + y;\n      float al = 0.0f;\n      if (ix >= src.bounds.x1 && ix < src.bounds.x2 && iy >= src.bounds.y1 && iy < src.bounds.y2) al = clamp(src(ix, iy, 3), 0.0f, 1.0f);\n      a += 1.0f - al; n += 1.0f;\n    \}\n    return a / n;\n  \}\n  void process(int2 pos) \{\n    float ox = max(max(float(src.bounds.x1) - sun.x, sun.x - float(src.bounds.x2)), 0.0f);\n    float oy = max(max(float(src.bounds.y1) - sun.y, sun.y - float(src.bounds.y2)), 0.0f);\n    float vis = transmittance() * sunInFront * exp(-sqrt(ox*ox + oy*oy) / offscreenFalloff);\n    float hw = 0.5f * float(src.bounds.x2 - src.bounds.x1);\n    float cx = (sun.x - 0.5f * float(src.bounds.x1 + src.bounds.x2)) / hw;   // sun in frame, -1..1\n    float cy = (sun.y - 0.5f * float(src.bounds.y1 + src.bounds.y2)) / hw;\n    SampleType(dst) o;\n    o\[0] = radiance * 3.14159f * sunRadius * sunRadius * vis;\n    o\[1] = 1.0f + centerBoost * exp(-(cx*cx + cy*cy) / (centerRadius * centerRadius));\n    o\[2] = 0.0f; o\[3] = 0.0f;\n    dst() = o;\n  \}\n\};\n"
+ rebuild ""
+ SunFlux_sun {{SUN_2D.px} {SUN_2D.py}}
+ SunFlux_sun_in_front {{SUN_2D.dz>0}}
+ SunFlux_radiance {{SUN_2D.radiance*SUN_2D.lens_vignette}}
+ SunFlux_sun_radius {{SUN_2D.radius_px}}
+ rebuild_finalise ""
+ name SUN_FLUX
+ label "visible sun light, feeds every layer\n(hidden by the plate alpha)"
+ xpos 900
+ ypos 2740
+ addUserKnob {20 lens l "After the lens"}
+ addUserKnob {12 sun_in_image l "sun in image" t "sun position after the lens distortion, used by all sun glare layers"}
+ sun_in_image {{SUN_2D.lens_px} {SUN_2D.lens_py}}
+}
+set N5fe8ea00 [stack 0]
+BlinkScript {
+ recompileCount 2
+ KernelDescription "3 \"SunRays\" iterate pixelWise 133df0361863e0bb8bcbbbc7fb38b6535187141a7813b48459db854f1685de69 2 \"src\" Read Random \"dst\" Write Point 7 \"sun\" Float 2 AABwRAAAB0Q= \"color\" Float 4 AACAP4/CdT9mZmY/AACAPw== \"gain\" Float 1 AAAAPw== \"length\" Float 1 AACMQg== \"sharpness\" Float 1 AAAgQQ== \"drift\" Float 1 AACAPw== \"seed\" Float 1 AABAQA== 7 \"sun\" 2 1 Default \"color\" 4 1 Default \"gain\" 1 1 Default \"rlen\" 1 1 Default \"sharpness\" 1 1 Default \"drift\" 1 1 Default \"seed\" 1 1 Default 0"
+ kernelSource "// Irregular rays: noise over the angle, each ray with its own length; they turn and change with the sun.\nkernel SunRays : ImageComputationKernel<ePixelWise>\n\{\n  Image<eRead, eAccessRandom, eEdgeClamped> src;\n  Image<eWrite> dst;\n  param:\n    float2 sun;\n    float4 color;\n    float gain;\n    float rlen;\n    float sharpness;\n    float drift;\n    float seed;\n  void define() \{\n    defineParam(sun, \"sun\", float2(960.0f, 540.0f));  // px\n    defineParam(color, \"color\", float4(1.0f, 0.96f, 0.9f, 1.0f));\n    defineParam(gain, \"gain\", 0.5f);\n    defineParam(rlen, \"length\", 70.0f);  // px\n    defineParam(sharpness, \"sharpness\", 10.0f);\n    defineParam(drift, \"drift\", 1.0f);  // how much they turn / change with the sun position\n    defineParam(seed, \"seed\", 3.0f);\n  \}\n  float3 rgb(float4 c) \{ return float3(c.x, c.y, c.z); \}\n  float hash(float n) \{ float v = sin(n * 12.9898f + seed * 78.233f) * 43758.5453f; return v - floor(v); \}\n  // periodic value noise on the circle: cells around 360 deg\n  float cnoise(float a, float cells, float o) \{\n    float t = a / 6.2831853f * cells; float i = floor(t); float f = t - i;\n    float h0 = hash(fmod(fmod(i, cells) + cells, cells) + o); float h1 = hash(fmod(fmod(i + 1.0f, cells) + cells, cells) + o);\n    f = f * f * (3.0f - 2.0f * f);\n    return h0 + (h1 - h0) * f;\n  \}\n  void process(int2 pos) \{\n    float flux = src(src.bounds.x1, src.bounds.y1, 0);   // from SUN_FLUX\n    float boost = src(src.bounds.x1, src.bounds.y1, 1);\n    float dx = float(pos.x) + 0.5f - sun.x;\n    float dy = float(pos.y) + 0.5f - sun.y;\n    float hw = 0.5f * float(src.bounds.x2 - src.bounds.x1);\n    float cx = (sun.x - 0.5f * float(src.bounds.x1 + src.bounds.x2)) / hw;   // sun in frame, -1..1\n    float cy = (sun.y - 0.5f * float(src.bounds.y1 + src.bounds.y2)) / hw;\n    float r = sqrt(dx*dx + dy*dy);\n    float ang = atan2(dy, dx);\n    float rays = 0.0f;\n    float cells\[3] = \{36.0f, 97.0f, 251.0f\};\n    float amps\[3] = \{1.0f, 0.6f, 0.35f\};\n    float rates\[3] = \{0.12f, -0.2f, 0.33f\};\n    for (int k = 0; k < 3; k++) \{\n      float rot = rates\[k] * (cx + 0.5f * cy) * drift;\n      float n = cnoise(ang + rot, cells\[k], 100.0f * float(k));\n      float L = rlen * (0.25f + 1.75f * pow(cnoise(ang - 1.7f * rot, cells\[k], 100.0f * float(k) + 50.0f), 2.0f));\n      rays += amps\[k] * pow(n, sharpness) * exp(-r / L);\n    \}\n    rays *= gain * 3e-7f / (1.0f + r * 0.04f);\n    float3 c = rgb(color) * (flux * rays);\n    SampleType(dst) o; o\[0] = c.x; o\[1] = c.y; o\[2] = c.z; o\[3] = 0.0f;\n    dst() = o;\n  \}\n\};\n"
+ rebuild ""
+ SunRays_sun {{SUN_FLUX.sun_in_image.x} {SUN_FLUX.sun_in_image.y}}
+ rebuild_finalise ""
+ name sun_rays
+ label "irregular thin rays"
+ xpos 450
+ ypos 2880
+}
+push $N5fe8ea00
+BlinkScript {
+ recompileCount 2
+ KernelDescription "3 \"SunStreakLayers\" iterate pixelWise 9ccabfcc35d1f5b36dffed36c6b0f03aac5a2139bb82ba53bbf719de481e92f7 2 \"src\" Read Random \"dst\" Write Point 10 \"sun\" Float 2 AABwRAAAB0Q= \"sun_radius\" Float 1 AADAQA== \"color\" Float 4 mplZP2ZmZj8AAIA/AACAPw== \"color_variation\" Float 1 AAAAAA== \"gain\" Float 1 AACAPw== \"layers\" Float 1 AADAQA== \"length\" Float 1 AACCQw== \"breakup\" Float 1 MzMzPw== \"drift\" Float 1 AACAPw== \"seed\" Float 1 AACgQA== 10 \"sun\" 2 1 Default \"sunRadius\" 1 1 Default \"color\" 4 1 Default \"colorVariation\" 1 1 Default \"gain\" 1 1 Default \"layers\" 1 1 Default \"slen\" 1 1 Default \"breakup\" 1 1 Default \"drift\" 1 1 Default \"seed\" 1 1 Default 0"
+ kernelSource "// Extra streaks, each with its own vertical offset, thickness, colours per side, lengths and breaks.\nkernel SunStreakLayers : ImageComputationKernel<ePixelWise>\n\{\n  Image<eRead, eAccessRandom, eEdgeClamped> src;\n  Image<eWrite> dst;\n  param:\n    float2 sun;\n    float sunRadius;\n    float4 color;\n    float colorVariation;\n    float gain;\n    float layers;\n    float slen;\n    float breakup;\n    float drift;\n    float seed;\n  void define() \{\n    defineParam(sun, \"sun\", float2(960.0f, 540.0f));  // px\n    defineParam(sunRadius, \"sun_radius\", 6.0f);  // px\n    defineParam(color, \"color\", float4(0.85f, 0.9f, 1.0f, 1.0f));  // tints all streaks\n    defineParam(colorVariation, \"color_variation\", 0.0f);  // 0 = all streaks in color, 1 = each streak its own coating colour x color\n    defineParam(gain, \"gain\", 1.0f);\n    defineParam(layers, \"layers\", 6.0f);\n    defineParam(slen, \"length\", 260.0f);  // px\n    defineParam(breakup, \"breakup\", 0.7f);  // 0 = uniform, 1 = broken into pieces\n    defineParam(drift, \"drift\", 1.0f);  // how much they shift with the sun position\n    defineParam(seed, \"seed\", 5.0f);\n  \}\n  float3 rgb(float4 c) \{ return float3(c.x, c.y, c.z); \}\n  float sstep(float a, float b, float x) \{ float t = clamp((x - a) / (b - a), 0.0f, 1.0f); return t * t * (3.0f - 2.0f * t); \}\n  float hash2(float n) \{ float v = sin(n * 39.3467f + seed * 11.135f) * 43758.5453f; return v - floor(v); \}\n  float lnoise(float x, float o) \{\n    float i = floor(x); float f = x - i; f = f * f * (3.0f - 2.0f * f);\n    float h0 = hash2(i + o); float h1 = hash2(i + 1.0f + o);\n    return h0 + (h1 - h0) * f;\n  \}\n  float fbm(float x, float o) \{ return 0.65f * lnoise(x, o) + 0.35f * lnoise(x * 2.7f + 3.1f, o + 31.0f); \}\n  // single return: Blink's vectorizer can miscompile early returns (always the last colour)\n  float3 palette(float h) \{\n    float3 c = float3(0.85f, 0.9f, 1.0f);             // near white\n    if (h < 0.85f) c = float3(1.0f, 0.55f, 0.22f);    // amber\n    if (h < 0.65f) c = float3(0.55f, 0.35f, 1.0f);    // violet\n    if (h < 0.5f) c = float3(0.15f, 0.75f, 1.0f);     // cyan\n    if (h < 0.3f) c = float3(0.2f, 0.45f, 1.0f);      // coating blue\n    return c;\n  \}\n  void process(int2 pos) \{\n    float flux = src(src.bounds.x1, src.bounds.y1, 0);   // from SUN_FLUX\n    float boost = src(src.bounds.x1, src.bounds.y1, 1);\n    float dx = float(pos.x) + 0.5f - sun.x;\n    float dy = float(pos.y) + 0.5f - sun.y;\n    float hw = 0.5f * float(src.bounds.x2 - src.bounds.x1);\n    float cx = (sun.x - 0.5f * float(src.bounds.x1 + src.bounds.x2)) / hw;   // sun in frame, -1..1\n    float cy = (sun.y - 0.5f * float(src.bounds.y1 + src.bounds.y2)) / hw;\n    float R = max(sunRadius, 0.7f);\n    float3 streak = float3(0.0f, 0.0f, 0.0f);\n    int nl = int(layers);\n    for (int i = 0; i < nl; i++) \{\n      float fi = float(i) * 13.0f;\n      float off = (hash2(fi + 1.0f) - 0.5f) * R * 3.0f + (hash2(fi + 2.0f) - 0.5f) * 2.0f * cy * 40.0f * drift;\n      float wi = R * (0.15f + 0.7f * hash2(fi + 3.0f));\n      float lenL = slen * (0.4f + 2.2f * hash2(fi + 4.0f)) * (1.0f + 0.6f * cx * drift);\n      float lenR = slen * (0.4f + 2.2f * hash2(fi + 5.0f)) * (1.0f - 0.6f * cx * drift);\n      float shift = (hash2(fi + 6.0f) - 0.5f) * 60.0f * R * cx * drift;   // centre slides with the sun\n      float x = dx - shift; float L = max(x < 0.0f ? lenL : lenR, 1.0f);\n      float v = 1.0f / (1.0f + pow(fabs(dy - off) / wi, 2.5f));\n      float h = 1.0f / (1.0f + pow(fabs(x) / L, 2.0f));\n      float n = fbm(x / (150.0f + 450.0f * hash2(fi + 7.0f)) + cx * 6.0f * drift + cy * 3.0f * drift, fi);\n      float br = 1.0f - breakup + breakup * sstep(0.25f, 0.75f, n);\n      float gi = (0.15f + 0.5f * hash2(fi + 8.0f)) * gain * 4e-8f;\n      float3 cL = palette(hash2(fi + 9.0f)); float3 cR = palette(hash2(fi + 10.0f));\n      float3 pc = cL + (cR - cL) * sstep(-L, L, x);\n      streak += (float3(1.0f, 1.0f, 1.0f) * (1.0f - colorVariation) + pc * colorVariation) * (gi * v * h * br);\n    \}\n    float3 c = rgb(color) * streak * flux;\n    SampleType(dst) o; o\[0] = c.x; o\[1] = c.y; o\[2] = c.z; o\[3] = 0.0f;\n    dst() = o;\n  \}\n\};\n"
+ rebuild ""
+ SunStreakLayers_sun {{SUN_FLUX.sun_in_image.x} {SUN_FLUX.sun_in_image.y}}
+ SunStreakLayers_sun_radius {{SUN_FLUX.SunFlux_sun_radius}}
+ rebuild_finalise ""
+ name sun_streak_layers
+ label "extra offset streaks"
+ xpos 600
+ ypos 2880
+}
+push $N5fe8ea00
+BlinkScript {
+ recompileCount 2
+ KernelDescription "3 \"SunStreak\" iterate pixelWise 277f736a39e4e1b457670e5b7f4adfda3f0d7e29426ee03751f4a94f5f7a3f58 2 \"src\" Read Random \"dst\" Write Point 11 \"sun\" Float 2 AABwRAAAB0Q= \"sun_radius\" Float 1 AADAQA== \"color_left\" Float 4 AACAPgAAAD8AAIA/AACAPw== \"color_right\" Float 4 CtcjP1yPQj8AAIA/AACAPw== \"gain\" Float 1 AACAPw== \"length\" Float 1 AACCQw== \"width\" Float 1 AACAPw== \"skirt\" Float 1 j8J1PQ== \"breakup\" Float 1 MzMzPw== \"drift\" Float 1 AACAPw== \"seed\" Float 1 AACgQA== 11 \"sun\" 2 1 Default \"sunRadius\" 1 1 Default \"colorLeft\" 4 1 Default \"colorRight\" 4 1 Default \"gain\" 1 1 Default \"slen\" 1 1 Default \"width\" 1 1 Default \"skirtGain\" 1 1 Default \"breakup\" 1 1 Default \"drift\" 1 1 Default \"seed\" 1 1 Default 0"
+ kernelSource "// Main anamorphic streak: the disc smeared sideways, as tall as the disc, own colour on each side.\nkernel SunStreak : ImageComputationKernel<ePixelWise>\n\{\n  Image<eRead, eAccessRandom, eEdgeClamped> src;\n  Image<eWrite> dst;\n  param:\n    float2 sun;\n    float sunRadius;\n    float4 colorLeft;\n    float4 colorRight;\n    float gain;\n    float slen;\n    float width;\n    float skirtGain;\n    float breakup;\n    float drift;\n    float seed;\n  void define() \{\n    defineParam(sun, \"sun\", float2(960.0f, 540.0f));  // px\n    defineParam(sunRadius, \"sun_radius\", 6.0f);  // px\n    defineParam(colorLeft, \"color_left\", float4(0.25f, 0.5f, 1.0f, 1.0f));\n    defineParam(colorRight, \"color_right\", float4(0.64f, 0.76f, 1.0f, 1.0f));\n    defineParam(gain, \"gain\", 1.0f);\n    defineParam(slen, \"length\", 260.0f);  // px\n    defineParam(width, \"width\", 1.0f);  // in sun radii\n    defineParam(skirtGain, \"skirt\", 0.06f);  // soft spill above and below\n    defineParam(breakup, \"breakup\", 0.7f);  // 0 = uniform, 1 = broken into pieces\n    defineParam(drift, \"drift\", 1.0f);  // how much it shifts with the sun position\n    defineParam(seed, \"seed\", 5.0f);\n  \}\n  float3 rgb(float4 c) \{ return float3(c.x, c.y, c.z); \}\n  float sstep(float a, float b, float x) \{ float t = clamp((x - a) / (b - a), 0.0f, 1.0f); return t * t * (3.0f - 2.0f * t); \}\n  float hash2(float n) \{ float v = sin(n * 39.3467f + seed * 11.135f) * 43758.5453f; return v - floor(v); \}\n  float lnoise(float x, float o) \{\n    float i = floor(x); float f = x - i; f = f * f * (3.0f - 2.0f * f);\n    float h0 = hash2(i + o); float h1 = hash2(i + 1.0f + o);\n    return h0 + (h1 - h0) * f;\n  \}\n  float fbm(float x, float o) \{ return 0.65f * lnoise(x, o) + 0.35f * lnoise(x * 2.7f + 3.1f, o + 31.0f); \}\n  void process(int2 pos) \{\n    float flux = src(src.bounds.x1, src.bounds.y1, 0);   // from SUN_FLUX\n    float boost = src(src.bounds.x1, src.bounds.y1, 1);\n    float dx = float(pos.x) + 0.5f - sun.x;\n    float dy = float(pos.y) + 0.5f - sun.y;\n    float hw = 0.5f * float(src.bounds.x2 - src.bounds.x1);\n    float cx = (sun.x - 0.5f * float(src.bounds.x1 + src.bounds.x2)) / hw;   // sun in frame, -1..1\n    float cy = (sun.y - 0.5f * float(src.bounds.y1 + src.bounds.y2)) / hw;\n    float R = max(sunRadius, 0.7f);\n    float ax = fabs(dx); float w = R * width;\n    float side = dx < 0.0f ? -1.0f : 1.0f;\n    float L = slen * (1.0f - 0.35f * side * cx * drift);   // longer towards frame centre\n    float vprof = 0.4f / (1.0f + pow(fabs(dy) / w, 3.0f)) + 0.6f / (1.0f + pow(fabs(dy) / (0.3f * w), 2.0f));\n    float hprof = 1.0f / (1.0f + pow(ax / L, 1.4f));\n    float mod = 1.0f - 0.75f * breakup * sstep(0.3f, 0.8f, fbm(dx / 260.0f + cx * 4.0f * drift, 7.0f)) * sstep(3.0f * R, 12.0f * R, ax);\n    float skirt = skirtGain * exp(-ax / (L * 2.5f)) * exp(-fabs(dy) / (w * 6.0f));\n    float st = gain * 4e-8f * (vprof * hprof * mod + skirt);\n    float3 c = (rgb(colorLeft) + (rgb(colorRight) - rgb(colorLeft)) * sstep(-40.0f * R, 40.0f * R, dx)) * (flux * st);\n    SampleType(dst) o; o\[0] = c.x; o\[1] = c.y; o\[2] = c.z; o\[3] = 0.0f;\n    dst() = o;\n  \}\n\};\n"
+ rebuild ""
+ SunStreak_sun {{SUN_FLUX.sun_in_image.x} {SUN_FLUX.sun_in_image.y}}
+ SunStreak_sun_radius {{SUN_FLUX.SunFlux_sun_radius}}
+ rebuild_finalise ""
+ name sun_streak
+ label "main anamorphic streak"
+ xpos 750
+ ypos 2880
+}
+push $N5fe8ea00
+BlinkScript {
+ recompileCount 2
+ KernelDescription "3 \"SunVeil\" iterate pixelWise 76d2c16deadf9a75b751b6c2e9bff9b9b07933fe5d350d4a591327aa25a500d2 2 \"src\" Read Random \"dst\" Write Point 8 \"sun\" Float 2 AABwRAAAB0Q= \"color\" Float 4 AACAP4/CdT9mZmY/AACAPw== \"gain\" Float 1 AACAPw== \"offscreen_gain\" Float 1 AAAAQA== \"offscreen_start_radius\" Float 1 AABIQw== \"offscreen_full_radius\" Float 1 AAC+Qw== \"start_inside\" Float 1 AAAvRA== \"full_outside\" Float 1 AABIQw== 8 \"sun\" 2 1 Default \"color\" 4 1 Default \"gain\" 1 1 Default \"offscreenGain\" 1 1 Default \"startRadius\" 1 1 Default \"fullRadius\" 1 1 Default \"veilInside\" 1 1 Default \"veilOutside\" 1 1 Default 0"
+ kernelSource "// Veiling glare: a faint lift of the whole frame, plus a strong one that the glow grows into as the sun\n// nears and crosses the frame edge (signed distance, inside < 0 < outside), stretched along that edge.\nkernel SunVeil : ImageComputationKernel<ePixelWise>\n\{\n  Image<eRead, eAccessRandom, eEdgeClamped> src;\n  Image<eWrite> dst;\n  param:\n    float2 sun;\n    float4 color;\n    float gain;\n    float offscreenGain;\n    float startRadius;\n    float fullRadius;\n    float veilInside;\n    float veilOutside;\n  void define() \{\n    defineParam(sun, \"sun\", float2(960.0f, 540.0f));  // px\n    defineParam(color, \"color\", float4(1.0f, 0.96f, 0.9f, 1.0f));\n    defineParam(gain, \"gain\", 1.0f);\n    defineParam(offscreenGain, \"offscreen_gain\", 2.0f);\n    defineParam(startRadius, \"offscreen_start_radius\", 200.0f);  // px, = sun_glow radius\n    defineParam(fullRadius, \"offscreen_full_radius\", 380.0f);  // px\n    defineParam(veilInside, \"start_inside\", 700.0f);  // px inside the frame edge where it starts growing\n    defineParam(veilOutside, \"full_outside\", 200.0f);  // px outside the edge where it is full\n  \}\n  float3 rgb(float4 c) \{ return float3(c.x, c.y, c.z); \}\n  float sstep(float a, float b, float x) \{ float t = clamp((x - a) / (b - a), 0.0f, 1.0f); return t * t * (3.0f - 2.0f * t); \}\n  void process(int2 pos) \{\n    float flux = src(src.bounds.x1, src.bounds.y1, 0);   // from SUN_FLUX\n    float boost = src(src.bounds.x1, src.bounds.y1, 1);\n    float dx = float(pos.x) + 0.5f - sun.x;\n    float dy = float(pos.y) + 0.5f - sun.y;\n    float v = gain * 1e-9f * exp(-sqrt(dx*dx + dy*dy) / 700.0f) * boost;\n    float inx = min(sun.x - float(src.bounds.x1), float(src.bounds.x2) - sun.x);\n    float iny = min(sun.y - float(src.bounds.y1), float(src.bounds.y2) - sun.y);\n    float ox = max(-inx, 0.0f); float oy = max(-iny, 0.0f);\n    float od = sqrt(ox*ox + oy*oy);\n    float offw = sstep(-veilInside, veilOutside, od > 0.0f ? od : -max(min(inx, iny), 0.0f));\n    float vr = startRadius + (fullRadius - startRadius) * offw;\n    float spread = 1.0f + 0.6f * offw;\n    float vx = dx / (iny < inx ? spread : 1.0f); float vy = dy / (iny < inx ? 1.0f : spread);\n    v += offscreenGain * 3e-8f * offw / (1.0f + (vx*vx + vy*vy) / (vr*vr));\n    float3 c = rgb(color) * (flux * v);\n    SampleType(dst) o; o\[0] = c.x; o\[1] = c.y; o\[2] = c.z; o\[3] = 0.0f;\n    dst() = o;\n  \}\n\};\n"
+ rebuild ""
+ SunVeil_sun {{SUN_FLUX.sun_in_image.x} {SUN_FLUX.sun_in_image.y}}
+ SunVeil_color {1.121833324 0.9813334346 0.7568333149 1}
+ SunVeil_offscreen_start_radius {{sun_glow.SunGlow_radius}}
+ rebuild_finalise ""
+ name sun_veil
+ label "veiling glare over the frame,\ngrows as the sun leaves it"
+ xpos 900
+ ypos 2880
+}
+push $N5fe8ea00
+BlinkScript {
+ recompileCount 2
+ KernelDescription "3 \"SunGlow\" iterate pixelWise a78117ea803533e3d7efb618aed731d681bdb757eab06f818a8a1df0f2f28895 2 \"src\" Read Random \"dst\" Write Point 4 \"sun\" Float 2 AABwRAAAB0Q= \"color\" Float 4 AACAP4/CdT9mZmY/AACAPw== \"gain\" Float 1 mpmZPw== \"radius\" Float 1 AABIQw== 4 \"sun\" 2 1 Default \"color\" 4 1 Default \"gain\" 1 1 Default \"radius\" 1 1 Default 0"
+ kernelSource "// Wide glow around the sun.\nkernel SunGlow : ImageComputationKernel<ePixelWise>\n\{\n  Image<eRead, eAccessRandom, eEdgeClamped> src;\n  Image<eWrite> dst;\n  param:\n    float2 sun;\n    float4 color;\n    float gain;\n    float radius;\n  void define() \{\n    defineParam(sun, \"sun\", float2(960.0f, 540.0f));  // px\n    defineParam(color, \"color\", float4(1.0f, 0.96f, 0.9f, 1.0f));\n    defineParam(gain, \"gain\", 1.2f);\n    defineParam(radius, \"radius\", 200.0f);  // px\n  \}\n  float3 rgb(float4 c) \{ return float3(c.x, c.y, c.z); \}\n  void process(int2 pos) \{\n    float flux = src(src.bounds.x1, src.bounds.y1, 0);   // from SUN_FLUX\n    float boost = src(src.bounds.x1, src.bounds.y1, 1);\n    float dx = float(pos.x) + 0.5f - sun.x;\n    float dy = float(pos.y) + 0.5f - sun.y;\n    float re = sqrt(dx*dx / 1.35f + dy*dy);\n    float v = gain * 1e-8f / pow(1.0f + (re*re) / (radius*radius), 1.5f);\n    float3 c = rgb(color) * (flux * boost * v);\n    SampleType(dst) o; o\[0] = c.x; o\[1] = c.y; o\[2] = c.z; o\[3] = 0.0f;\n    dst() = o;\n  \}\n\};\n"
+ rebuild ""
+ SunGlow_sun {{SUN_FLUX.sun_in_image.x} {SUN_FLUX.sun_in_image.y}}
+ rebuild_finalise ""
+ name sun_glow
+ label "wide glow"
+ xpos 1050
+ ypos 2880
+}
+push $N5fe8ea00
+BlinkScript {
+ recompileCount 2
+ KernelDescription "3 \"SunHalo\" iterate pixelWise 564d3f61d48302443691cb848a39cc9f28ebeac02d5ac71f3105309aac9f9421 2 \"src\" Read Random \"dst\" Write Point 5 \"sun\" Float 2 AABwRAAAB0Q= \"color\" Float 4 AACAP4/CdT9mZmY/AACAPw== \"gain\" Float 1 MzMzPw== \"radius\" Float 1 AAAgQQ== \"power\" Float 1 mpkZQA== 5 \"sun\" 2 1 Default \"color\" 4 1 Default \"gain\" 1 1 Default \"radius\" 1 1 Default \"power\" 1 1 Default 0"
+ kernelSource "// Tight halo around the sun.\nkernel SunHalo : ImageComputationKernel<ePixelWise>\n\{\n  Image<eRead, eAccessRandom, eEdgeClamped> src;\n  Image<eWrite> dst;\n  param:\n    float2 sun;\n    float4 color;\n    float gain;\n    float radius;\n    float power;\n  void define() \{\n    defineParam(sun, \"sun\", float2(960.0f, 540.0f));  // px\n    defineParam(color, \"color\", float4(1.0f, 0.96f, 0.9f, 1.0f));\n    defineParam(gain, \"gain\", 0.7f);\n    defineParam(radius, \"radius\", 10.0f);  // px\n    defineParam(power, \"power\", 2.4f);  // falloff\n  \}\n  float3 rgb(float4 c) \{ return float3(c.x, c.y, c.z); \}\n  void process(int2 pos) \{\n    float flux = src(src.bounds.x1, src.bounds.y1, 0);   // from SUN_FLUX\n    float boost = src(src.bounds.x1, src.bounds.y1, 1);\n    float dx = float(pos.x) + 0.5f - sun.x;\n    float dy = float(pos.y) + 0.5f - sun.y;\n    float re = sqrt(dx*dx / 1.35f + dy*dy);\n    float v = gain * 1e-6f / pow(1.0f + (re*re) / (radius*radius), power * 0.5f);\n    float3 c = rgb(color) * (flux * boost * v);\n    SampleType(dst) o; o\[0] = c.x; o\[1] = c.y; o\[2] = c.z; o\[3] = 0.0f;\n    dst() = o;\n  \}\n\};\n"
+ rebuild ""
+ SunHalo_sun {{SUN_FLUX.sun_in_image.x} {SUN_FLUX.sun_in_image.y}}
+ SunHalo_color {1.320000052 0.9600000381 0.5800000429 1}
+ rebuild_finalise ""
+ name sun_halo
+ label "tight halo around the sun"
+ xpos 1200
+ ypos 2880
+}
+push $N5fe8ea00
+BlinkScript {
+ recompileCount 2
+ KernelDescription "3 \"SunCorona\" iterate pixelWise 339a75809bc593af31c05112d94f6ffae898deaa3fa15e0f44456cf009d37336 2 \"src\" Read Random \"dst\" Write Point 5 \"sun\" Float 2 AABwRAAAB0Q= \"sun_radius\" Float 1 AADAQA== \"color\" Float 4 AACAP4/CdT9mZmY/AACAPw== \"gain\" Float 1 MzOzPg== \"radius\" Float 1 zcxMPw== 5 \"sun\" 2 1 Default \"sunRadius\" 1 1 Default \"color\" 4 1 Default \"gain\" 1 1 Default \"radius\" 1 1 Default 0"
+ kernelSource "// The sun disc blooming into the sky (no hard edge between the clipped sun and black space).\nkernel SunCorona : ImageComputationKernel<ePixelWise>\n\{\n  Image<eRead, eAccessRandom, eEdgeClamped> src;\n  Image<eWrite> dst;\n  param:\n    float2 sun;\n    float sunRadius;\n    float4 color;\n    float gain;\n    float radius;\n  void define() \{\n    defineParam(sun, \"sun\", float2(960.0f, 540.0f));  // px\n    defineParam(sunRadius, \"sun_radius\", 6.0f);  // px\n    defineParam(color, \"color\", float4(1.0f, 0.96f, 0.9f, 1.0f));\n    defineParam(gain, \"gain\", 0.35f);\n    defineParam(radius, \"radius\", 0.8f);  // in sun radii\n  \}\n  float3 rgb(float4 c) \{ return float3(c.x, c.y, c.z); \}\n  void process(int2 pos) \{\n    float flux = src(src.bounds.x1, src.bounds.y1, 0);   // from SUN_FLUX\n    float boost = src(src.bounds.x1, src.bounds.y1, 1);\n    float dx = float(pos.x) + 0.5f - sun.x;\n    float dy = float(pos.y) + 0.5f - sun.y;\n    float re = sqrt(dx*dx / 1.35f + dy*dy);\n    float R = max(sunRadius, 0.7f);\n    float d = max(re - R, 0.0f);\n    float v = gain * 1e-5f * exp(-d / (R * radius)) + gain * 2e-7f / (1.0f + pow(d / (R * 3.0f), 3.0f));\n    float3 c = rgb(color) * (flux * boost * v);\n    SampleType(dst) o; o\[0] = c.x; o\[1] = c.y; o\[2] = c.z; o\[3] = 0.0f;\n    dst() = o;\n  \}\n\};\n"
+ rebuild ""
+ SunCorona_sun {{SUN_FLUX.sun_in_image.x} {SUN_FLUX.sun_in_image.y}}
+ SunCorona_sun_radius {{SUN_FLUX.SunFlux_sun_radius}}
+ SunCorona_color {1.254666686 0.9506667256 0.6546666622 1}
+ rebuild_finalise ""
+ name sun_corona
+ label "soft blooming edge of the disc"
+ xpos 1350
+ ypos 2880
+}
+Merge2 {
+ inputs 2
+ operation plus
+ output rgb
+ name sun_add_halo
+ xpos 1200
+ ypos 3050
+}
+Merge2 {
+ inputs 2
+ operation plus
+ output rgb
+ name sun_add_glow
+ xpos 1050
+ ypos 3100
+}
+Merge2 {
+ inputs 2
+ operation plus
+ output rgb
+ name sun_add_veil
+ xpos 900
+ ypos 3150
+}
+Merge2 {
+ inputs 2
+ operation plus
+ output rgb
+ name sun_add_streak
+ xpos 750
+ ypos 3200
+}
+Merge2 {
+ inputs 2
+ operation plus
+ output rgb
+ name sun_add_streak_layers
+ xpos 600
+ ypos 3250
+}
+Merge2 {
+ inputs 2
+ operation plus
+ output rgb
+ name sun_add_rays
+ xpos 450
+ ypos 3300
+}
+Group {
+ name cache_sun
+ knobChanged "k = nuke.thisKnob()\nif k.name() == 'use_cache':\n    nuke.thisNode()\['tile_color'].setValue(0xaa3333ff if k.value() else 0x7a7a7aff)"
+ tile_color 0x7a7a7aff
+ label "sun\n\[expr \{\[value use_cache] ? \{CACHED: reads from disk\} : \{live\}\}]"
+ xpos 450
+ ypos 3390
+ addUserKnob {20 cache l "Layer cache"}
+ addUserKnob {6 use_cache l "use cache" t "read this layer from disk instead of computing it; upstream changes are ignored until you render the cache again" -STARTLINE}
+ addUserKnob {6 batch_cache l "also in batch renders" t "off: TOP / nuke -x renders always compute the layer live, so an old cache can't end up in the final" -STARTLINE}
+ addUserKnob {22 render_cache l "render cache (whole frame range)" T "# Renders in a fresh Nuke: in a session that was scrubbed the 3D sky can lag one frame behind.\nimport os, re, subprocess, time\ng = nuke.thisNode()\nfirst, last = \[int(nuke.root()\[k].value()) for k in ('first_frame', 'last_frame')]\ntmp = nuke.scriptSaveToTemp('%s_%d.nk' % (g.name(), time.time()))\ncmd = \[nuke.EXE_PATH, '-i', '-f', '-X', g.fullName() + '.CACHE_WRITE', tmp, '%d,%d' % (first, last)]\ntask = nuke.ProgressTask('render ' + g.name())\np = subprocess.Popen(cmd, env=dict(os.environ, COMP_CACHE='1'), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='replace')\nlog = \[]\nfor line in p.stdout:\n    log.append(line)\n    m = re.match(r'Frame (-?\\d+) \\((\\d+) of (\\d+)\\)', line)\n    if m:\n        task.setMessage('frame ' + m.group(1))\n        task.setProgress(100 * int(m.group(2)) // int(m.group(3)))\n    if task.isCancelled():\n        p.kill()\ncode = p.wait()\nos.remove(tmp)\ndel task\nif code:\n    nuke.message('Cache render failed or cancelled:\\n' + ''.join(log\[-15:]))\nelse:\n    g.node('CACHE_READ')\['reload'].execute()\n    g\['use_cache'].setValue(True)\n" +STARTLINE}
+}
+ Input {
+  inputs 0
+  name live
+  xpos 0
+ }
+set N5fdad680 [stack 0]
+ Write {
+  channels rgba
+  file "render/planets.nuke_precomp/\[value parent.name]/planets.\[value parent.name].ACEScg.####.exr"
+  file_type exr
+  first_part rgba
+  raw true
+  create_directories true
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  ocioColorspace scene_linear
+  display "sRGB - Display"
+  view "ACES 2.0 - SDR 100 nits (Rec.709)"
+  name CACHE_WRITE
+  label "on only while the cache button renders:\nnuke -x runs every enabled Write"
+  xpos -150
+  ypos 100
+  disable {{"!\[info exists env(COMP_CACHE)]"}}
+ }
+ Read {
+  inputs 0
+  file_type exr
+  file "render/planets.nuke_precomp/\[value parent.name]/planets.\[value parent.name].ACEScg.####.exr"
+  first {{root.first_frame}}
+  last {{root.last_frame}}
+  origfirst {{root.first_frame}}
+  origlast {{root.last_frame}}
+  raw true
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name CACHE_READ
+  xpos 150
+  ypos 100
+  disable {{LIVE_OR_CACHE.which==0}}
+ }
+push $N5fdad680
+ Switch {
+  inputs 2
+  which {{"parent.use_cache && (\$gui || parent.batch_cache)"}}
+  name LIVE_OR_CACHE
+  xpos 0
+  ypos 200
+ }
+ Output {
+  name out
+  xpos 0
+  ypos 300
+ }
+end_group
+set N5fee1c00 [stack 0]
+Dot {
+ name sun_out
+ xpos 484
+ ypos 3503
+}
+push $N5fc62900
+PostageStamp {
+ name Stamp_SUN_ghosts
+ help "Stamps by Adrian Pueyo and Alexey Kuchinski.\nUpdated March 3 2025"
+ onCreate "if nuke.GUI:\n    try:\n        import stamps; stamps.wiredOnCreate()\n    except Exception:\n        pass\n"
+ knobChanged "if nuke.GUI:\n    try:\n        import stamps; stamps.wiredKnobChanged()\n    except:\n        pass"
+ autolabel "nuke.thisNode().knob(\"title\").value()"
+ tile_color 0x1000001
+ note_font_size 20
+ xpos 900
+ ypos 1540
+ hide_input true
+ addUserKnob {20 wired_tab l "Wired Stamp"}
+ addUserKnob {26 identifier -STARTLINE +HIDDEN T wired}
+ addUserKnob {3 lockCallbacks l "" +STARTLINE +HIDDEN}
+ addUserKnob {6 toReconnect -STARTLINE +HIDDEN}
+ addUserKnob {1 title l Title: t "Displayed name on the Node Graph for this Stamp and its Anchor."}
+ title SUN_LIGHT
+ addUserKnob {26 prev_title l "" +STARTLINE +HIDDEN T SUN_LIGHT}
+ addUserKnob {26 tags l Tags: t "Tags of this stamp's Anchor. Click 'show anchor' to change them." T "<i>2D, sun</i>"}
+ addUserKnob {26 backdrops l Backdrops: t "Labels of backdrop nodes that contain this stamp's Anchor." +HIDDEN T " "}
+ addUserKnob {26 line1 l "" +STARTLINE}
+ addUserKnob {6 postageStamp_show l "postage stamp" t "Enable the postage stamp thumbnail for this node." +STARTLINE}
+ addUserKnob {26 anchor_label l Anchor: T " "}
+ addUserKnob {22 show_anchor l " show anchor " t "Show the properties panel for this Stamp's Anchor." -STARTLINE T stamps.wiredShowAnchor()}
+ addUserKnob {22 zoom_anchor l "zoom anchor" t "Navigate to this Stamp's Anchor on the Node Graph." -STARTLINE T stamps.wiredZoomAnchor()}
+ addUserKnob {26 stamps_label l Stamps: T " "}
+ addUserKnob {22 zoomNext l " zoom next " t "Navigate to this Stamp's next sibling on the Node Graph." -STARTLINE T stamps.wiredZoomNext()}
+ addUserKnob {22 selectSimilar l " select similar " t "Select all similar Stamps to this one on the Node Graph." -STARTLINE T stamps.wiredSelectSimilar()}
+ addUserKnob {26 space_1 l "" +STARTLINE T " "}
+ addUserKnob {26 reconnect_label l Reconnect: t "Reconnect by the stored Anchor name." T " "}
+ addUserKnob {22 reconnect_this l this t "Reconnect this Stamp to its Anchor using the stored Anchor name." -STARTLINE T "n = nuke.thisNode()\ntry:\n    n.setInput(0, nuke.toNode(n.knob(\"anchor\").value()))\nexcept Exception:\n    nuke.message(\"Unable to reconnect.\")\ntry:\n    import stamps\n    stamps.wiredGetStyle(n)\nexcept Exception:\n    pass\n"}
+ addUserKnob {22 reconnect_similar l similar t "Reconnect this Stamp and similar ones using the stored anchor name." -STARTLINE T stamps.wiredReconnectSimilar()}
+ addUserKnob {22 reconnect_all l all t "Reconnect all Stamps to their Anchors using the stored names." -STARTLINE T stamps.wiredReconnectAll()}
+ addUserKnob {26 space_2 l "" +STARTLINE T " "}
+ addUserKnob {20 advanced_reconnection l "Advanced Reconnection" n 2}
+ addUserKnob {26 reconnect_by_title_label l "<font color=gold>By Title:" t "Reconnect by searching for a matching title." T " "}
+ addUserKnob {22 reconnect_by_title_this l this t "Find an Anchor that shares this Stamp's title and connect to it." -STARTLINE T stamps.wiredReconnectByTitle()}
+ addUserKnob {22 reconnect_by_title_similar l similar t "Find an Anchor by title and reconnect this Stamp and similar ones to it." -STARTLINE T stamps.wiredReconnectByTitleSimilar()}
+ addUserKnob {22 reconnect_by_title_selected l selected t "For each selected Stamp, reconnect using an Anchor that shares its title." -STARTLINE T stamps.wiredReconnectByTitleSelected()}
+ addUserKnob {26 reconnect_by_selection_label l "<font color=orangered>By Selection:" t "Force reconnect to a selected Anchor." T " "}
+ addUserKnob {22 reconnect_by_selection_this l this t "Force reconnect this Stamp to a selected Anchor." -STARTLINE T stamps.wiredReconnectBySelection()}
+ addUserKnob {22 reconnect_by_selection_similar l similar t "Force reconnect this Stamp and similar ones to a selected Anchor." -STARTLINE T stamps.wiredReconnectBySelectionSimilar()}
+ addUserKnob {22 reconnect_by_selection_selected l selected t "Force reconnect all selected Stamps to the selected Anchor." -STARTLINE T stamps.wiredReconnectBySelectionSelected()}
+ addUserKnob {1 anchor l Anchor}
+ anchor Anchor_SUN_LIGHT
+ addUserKnob {6 auto_reconnect_by_title l "<font color=#ED9977>&nbsp; auto-reconnect by title" t "On copy-paste, auto-reconnect by title instead of stored Anchor name; turns off automatically." +STARTLINE}
+ addUserKnob {26 line2 l "" +STARTLINE}
+ addUserKnob {22 buttonHelp l Help -STARTLINE T stamps.showHelp()}
+ addUserKnob {26 version l " " t "Stamps by Adrian Pueyo and Alexey Kuchinski.\nUpdated March 3 2025." -STARTLINE T "<a href=\"http://www.nukepedia.com/gizmos/other/stamps\" style=\"color:#666;text-decoration: none;\"><span style=\"color:#666\"><big>Stamps v1.2</big></span></a>"}
+}
+Reformat {
+ format "2880 2160 0 0 2880 2160 1 overscan_1_5x"
+ resize none
+ pbb true
+ name overscan_1_5x
+ label "canvas wider than the frame"
+ xpos 900
+ ypos 1650
+}
+Reformat {
+ type "to box"
+ box_width 2880
+ box_height 3888
+ box_fixed true
+ resize distort
+ name unsqueeze_sensor_1_8x
+ label "sensor plane of the anamorphic:\nheight x 1.8 (keeps full detail)"
+ xpos 900
+ ypos 1770
+}
+FlareSim {
+ lens_file C:/Users/Admin/.nuke/plugins/FlareSim/lenses/lens_files/Leica_40mm_(Leica_Summilux_C_40mm_T1.4).lens
+ flare_gain 3
+ ray_grid 4000
+ pupil_jitter Stratified
+ threshold 200
+ max_sources 256
+ downsample 1
+ cluster_radius 24
+ fov_use_sensor true
+ sensor_w 49.95
+ sensor_h 67.43
+ focal_length 40
+ aperture_blades 9
+ spectral_samples 11
+ ghost_blur 0.0015
+ output_mode "Flare as RGB"
+ name FLARESIM
+ xpos 900
+ ypos 1970
+}
+Reformat {
+ type "to box"
+ box_width 2880
+ box_height 2160
+ box_fixed true
+ resize distort
+ name squeeze_back
+ xpos 900
+ ypos 2040
+}
+Reformat {
+ format "1920 1080 0 0 1920 1080 1 HD_1080"
+ resize none
+ name crop_overscan
+ xpos 900
+ ypos 2090
+}
+Group {
+ name cache_ghosts
+ knobChanged "k = nuke.thisKnob()\nif k.name() == 'use_cache':\n    nuke.thisNode()\['tile_color'].setValue(0xaa3333ff if k.value() else 0x7a7a7aff)"
+ tile_color 0x7a7a7aff
+ label "ghosts\n\[expr \{\[value use_cache] ? \{CACHED: reads from disk\} : \{live\}\}]"
+ xpos 900
+ ypos 2150
+ addUserKnob {20 cache l "Layer cache"}
+ addUserKnob {6 use_cache l "use cache" t "read this layer from disk instead of computing it; upstream changes are ignored until you render the cache again" -STARTLINE}
+ addUserKnob {6 batch_cache l "also in batch renders" t "off: TOP / nuke -x renders always compute the layer live, so an old cache can't end up in the final" -STARTLINE}
+ addUserKnob {22 render_cache l "render cache (whole frame range)" T "# Renders in a fresh Nuke: in a session that was scrubbed the 3D sky can lag one frame behind.\nimport os, re, subprocess, time\ng = nuke.thisNode()\nfirst, last = \[int(nuke.root()\[k].value()) for k in ('first_frame', 'last_frame')]\ntmp = nuke.scriptSaveToTemp('%s_%d.nk' % (g.name(), time.time()))\ncmd = \[nuke.EXE_PATH, '-i', '-f', '-X', g.fullName() + '.CACHE_WRITE', tmp, '%d,%d' % (first, last)]\ntask = nuke.ProgressTask('render ' + g.name())\np = subprocess.Popen(cmd, env=dict(os.environ, COMP_CACHE='1'), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='replace')\nlog = \[]\nfor line in p.stdout:\n    log.append(line)\n    m = re.match(r'Frame (-?\\d+) \\((\\d+) of (\\d+)\\)', line)\n    if m:\n        task.setMessage('frame ' + m.group(1))\n        task.setProgress(100 * int(m.group(2)) // int(m.group(3)))\n    if task.isCancelled():\n        p.kill()\ncode = p.wait()\nos.remove(tmp)\ndel task\nif code:\n    nuke.message('Cache render failed or cancelled:\\n' + ''.join(log\[-15:]))\nelse:\n    g.node('CACHE_READ')\['reload'].execute()\n    g\['use_cache'].setValue(True)\n" +STARTLINE}
+}
+ Input {
+  inputs 0
+  name live
+  xpos 0
+ }
+set N5fdae880 [stack 0]
+ Write {
+  channels rgba
+  file "render/planets.nuke_precomp/\[value parent.name]/planets.\[value parent.name].ACEScg.####.exr"
+  file_type exr
+  first_part rgba
+  raw true
+  create_directories true
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  ocioColorspace scene_linear
+  display "sRGB - Display"
+  view "ACES 2.0 - SDR 100 nits (Rec.709)"
+  name CACHE_WRITE
+  label "on only while the cache button renders:\nnuke -x runs every enabled Write"
+  xpos -150
+  ypos 100
+  disable {{"!\[info exists env(COMP_CACHE)]"}}
+ }
+ Read {
+  inputs 0
+  file_type exr
+  file "render/planets.nuke_precomp/\[value parent.name]/planets.\[value parent.name].ACEScg.####.exr"
+  first {{root.first_frame}}
+  last {{root.last_frame}}
+  origfirst {{root.first_frame}}
+  origlast {{root.last_frame}}
+  raw true
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name CACHE_READ
+  xpos 150
+  ypos 100
+  disable {{LIVE_OR_CACHE.which==0}}
+ }
+push $N5fdae880
+ Switch {
+  inputs 2
+  which {{"parent.use_cache && (\$gui || parent.batch_cache)"}}
+  name LIVE_OR_CACHE
+  xpos 0
+  ypos 200
+ }
+ Output {
+  name out
+  xpos 0
+  ypos 300
+ }
+end_group
+Multiply {
+ channels rgb
+ value {1 1 1 1}
+ name ghosts_color
+ label "colour of the lens ghosts\n(after the cache: stays live)"
+ xpos 900
+ ypos 2270
+}
+set N6003d400 [stack 0]
+Dot {
+ name ghosts_out
+ xpos 934
+ ypos 2363
+}
+push $N5fdac000
+Merge2 {
+ inputs 2
+ operation plus
+ output rgb
+ name add_ghosts
+ xpos 0
+ ypos 2360
+}
+Merge2 {
+ inputs 2
+ operation plus
+ output rgb
+ name add_sun_glare
+ xpos 0
+ ypos 3500
+}
+Merge2 {
+ inputs 2
+ operation plus
+ output rgb
+ name add_glow
+ xpos 0
+ ypos 4630
+}
+set N6003e300 [stack 0]
+Grade {
+ multiply {{pow(2,ev)}}
+ name camera_exposure
+ label "exposed for the planet:\nopens up while it is in shadow"
+ xpos 0
+ ypos 4900
+ addUserKnob {20 exposure}
+ addUserKnob {7 max_ev t "extra stops while the ground is dark" R -1 2}
+ max_ev 0.8
+ addUserKnob {7 dark_sun_y t "sun height (world y of its direction) with the full extra exposure" R -1 2}
+ dark_sun_y -0.09
+ addUserKnob {7 lit_sun_y t "sun height with no extra exposure" R -1 2}
+ lit_sun_y 0.2
+ addUserKnob {7 ev}
+ ev {{max_ev*smoothstep(lit_sun_y,dark_sun_y,SUN.world_matrix.6)}}
+}
+set N6003e800 [stack 0]
+Dot {
+ name sensor_light
+ xpos 34
+ ypos 5033
+}
+set N5fdafa80 [stack 0]
+Dot {
+ name to_halation
+ xpos 484
+ ypos 5033
+}
+Expression {
+ expr0 max(min(r,saturation)-threshold,0)
+ expr1 max(min(g,saturation)-threshold,0)
+ expr2 max(min(b,saturation)-threshold,0)
+ name halation_source
+ label "bright light on the sensor,\nclamped at saturation"
+ xpos 450
+ ypos 5110
+ addUserKnob {20 User}
+ addUserKnob {7 threshold R 0 5}
+ threshold 0.6
+ addUserKnob {7 saturation t "light above this adds no more halation" R 0 60}
+ saturation 30
+}
+Blur {
+ channels rgb
+ size 9
+ name halation_blur
+ xpos 450
+ ypos 5220
+}
+Multiply {
+ channels rgb
+ value {0.12 0.035 0.01 1}
+ name halation_tint
+ label "red-orange glow around\ncontrasty highlights"
+ xpos 450
+ ypos 5300
+}
+set N6003f700 [stack 0]
+Dot {
+ name halation_out
+ xpos 484
+ ypos 5423
+}
+push $N5fdafa80
+Merge2 {
+ inputs 2
+ operation plus
+ output rgb
+ name add_halation
+ xpos 0
+ ypos 5420
+}
+BlinkScript {
+ recompileCount 1
+ KernelDescription "3 \"AlevSensor\" iterate pixelWise f6a3045f3ce5276514aee359733131b9ab037cd4685837c5e5ba716ccde2d0d8 2 \"src\" Read Point \"dst\" Write Point 6 \"clip_level\" Float 1 7FFcQg== \"knee\" Float 1 mpkZPw== \"shot_noise\" Float 1 vHQTPA== \"read_noise\" Float 1 UkkdOg== \"chroma_noise\" Float 1 mpmZPg== \"frame\" Int 1 AQAAAA== 6 \"clipLevel\" 1 1 Default \"knee\" 1 1 Default \"shot\" 1 1 Default \"read\" 1 1 Default \"chroma\" 1 1 Default \"frame\" 1 1 Default 0"
+ kernelSource "// ALEXA Mini LF (ALEV III) response: highlight roll-off into the LogC3 EI800 clip (55.08 linear),\n// then photon shot noise + read noise, correlated over ~1 px like a debayered image.\nkernel AlevSensor : ImageComputationKernel<ePixelWise>\n\{\n  Image<eRead, eAccessPoint> src;\n  Image<eWrite> dst;\n  param: float clipLevel, knee, shot, read, chroma; int frame;\n  void define() \{\n    defineParam(clipLevel, \"clip_level\", 55.08f);\n    defineParam(knee, \"knee\", 0.6f);\n    defineParam(shot, \"shot_noise\", 0.0090f);\n    defineParam(read, \"read_noise\", 0.0006f);\n    defineParam(chroma, \"chroma_noise\", 0.3f);\n    defineParam(frame, \"frame\", 1);\n  \}\n  float rnd(int x, int y, int s) \{\n    unsigned int h = (unsigned int)(x) * 374761393u + (unsigned int)(y) * 668265263u + (unsigned int)(s) * 2246822519u;\n    h = (h ^ (h >> 13)) * 1274126177u; h = (h ^ (h >> 16)) * 2654435769u; h ^= h >> 15;\n    return float(h & 0xFFFFFFu) / 16777216.0f;\n  \}\n  float gauss(int x, int y, int s) \{ // sum of uniforms, unit sigma\n    return (rnd(x,y,s) + rnd(x,y,s+1) + rnd(x,y,s+2) - 1.5f) * 2.0f;\n  \}\n  float cell(int x, int y, int s) \{  // 1-2-1 correlated, renormalised\n    float v = 0.5f*gauss(x,y,s) + 0.2f*(gauss(x-1,y,s)+gauss(x+1,y,s)+gauss(x,y-1,s)+gauss(x,y+1,s));\n    return v / 0.64f;\n  \}\n  void process(int2 pos) \{\n    float nl = cell(pos.x, pos.y, frame * 97);\n    SampleType(dst) o; o\[3] = 1.0f;\n    for (int ch = 0; ch < 3; ch++) \{\n      float v = max(src(ch), 0.0f);\n      float k = clipLevel * knee;\n      if (v > k) v = k + (clipLevel - k) * (1.0f - exp(-(v - k) / (clipLevel - k)));\n      float n = nl * (1.0f - chroma) + cell(pos.x, pos.y, frame * 97 + 11 + ch * 7) * chroma;\n      float s = sqrt(shot * shot * v + read * read) * n * (ch == 2 ? 1.35f : 1.0f);\n      o\[ch] = v + s;\n    \}\n    dst() = o;\n  \}\n\};\n"
+ rebuild ""
+ AlevSensor_clip_level 55.08
+ AlevSensor_frame {{frame}}
+ rebuild_finalise ""
+ name AlevSensor
+ label "ALEXA Mini LF: roll-off, clip, noise"
+ xpos 0
+ ypos 5530
+}
+Crop {
+ box {0 138 1920 942}
+ name extract_2_39
+ label "optional 2.39:1 letterbox (off)"
+ xpos 0
+ ypos 5640
+ disable true
+}
+Write {
+ file render/planets.nuke_comp/planets.nuke_comp.ACEScg.####.exr
+ file_type exr
+ first_part rgba
+ colorspace ACEScg
+ create_directories true
+ ocioColorspace scene_linear
+ display "sRGB - Display"
+ view "ACES 2.0 - SDR 100 nits (Rec.709)"
+ name WRITE_ACEScg
+ xpos 0
+ ypos 5940
+}
+StickyNote {
+ inputs 0
+ name README
+ tile_color 0x303030ff
+ label "<b>planets comp</b>, ACEScg, read top to bottom\nThe middle line follows the light, like in a real camera:\n<b>1 Scene</b>: CG, sky behind it, sun disc at its real brightness. Motion blur is already in the elements.\n<b>2 Lens</b>: optics (distortion, CA, softness, vignette), then light scattered in the glass: ghosts, sun glare, glow.\n<b>3 Sensor</b>: exposure, halation, highlight roll-off and clip, noise.\nAll inputs are in the INPUTS box. Layers get them through <b>Stamps</b> (hidden pipes):\nselect a source's Anchor or any Stamp and press F8 for another one; \"zoom anchor\" on a Stamp jumps to its source.\n\n<b>Tweak a layer</b>: color / gain on its node; disable its merge to switch it off.\n<b>New layer</b>: new backdrop beside the spine, end it in a Dot, Merge onto the spine.\n<b>Cache a layer</b>: cache_* node > render cache. It turns red while it reads from disk.\nColour corrections placed after the cache node stay live.\nUpstream changes are ignored until you render the cache again.\nScrubbing can make the live stars lag a frame: trust cache_sky or a batch render.\nBatch (TOP) renders ignore caches unless \"also in batch renders\" is on.\n\n<b>Viewer keys</b>: 1 final  2 scene  3 ghosts  4 sun glare  5 glow\n6 light on the sensor  7 halation  8 match move check"
+ note_font_size 20
+ note_font_color 0xffffffff
+ xpos -2050
+ ypos -880
+}
+StickyNote {
+ inputs 0
+ name camera_notes
+ tile_color 0x303030ff
+ label "ARRI ALEXA Mini LF, LF Open Gate, 33.3 mm of 36.70 used\nCooke Anamorphic/i FF+ 40 mm 1.8x = 73.7 deg, same as the CG camera"
+ note_font_size 20
+ note_font_color 0xffffffff
+ xpos 520
+ ypos 1130
+}
+push $N5fc65a80
+Dot {
+ name scene_to_check
+ xpos -666
+ ypos 803
+}
+Expression {
+ temp_name0 c
+ temp_expr0 ((x+.5-width/2)*EARTH_2D.ux+(y+.5-height/2)*EARTH_2D.uy-SUN_2D.f_px*EARTH_2D.uz)/sqrt(pow(x+.5-width/2,2)+pow(y+.5-height/2,2)+pow(SUN_2D.f_px,2))
+ temp_name1 l
+ temp_expr1 abs(c+sqrt(1-1/pow(EARTH_2D.len,2)))*SUN_2D.f_px<1
+ temp_name2 o
+ temp_expr2 abs(sqrt(pow(x-SUN_2D.px,2)+pow(y-SUN_2D.py,2))-40)<1.5
+ temp_name3 v
+ temp_expr3 abs((x-SUN_2D.px)-(y-SUN_2D.py)*EARTH_2D.vx)<.7&&y<SUN_2D.py-40
+ expr0 r+(o||v)
+ expr1 g+l
+ expr2 b
+ name RECONCILE_CHECK
+ label "view only: USD camera + sun over the render\ngreen = Earth limb (r 1), red = sun azimuth, circle = sun"
+ xpos -700
+ ypos 880
+}
+push $N6003f700
+push $N6003e800
+push $N5fcd1c00
+push $N5fee1c00
+push $N6003d400
+push $N5fc65a80
+push $N6003e300
+Viewer {
+ inputs 8
+ frame 1
+ frame_range 1-12
+ viewerProcess "ACES 2.0 - SDR 100 nits (Rec.709) (sRGB - Display)"
+ monitorOutNDISenderName "Nuke - planets - Viewer1"
+ name Viewer1
+ xpos 0
+ ypos 6060
+ hide_input true
+}

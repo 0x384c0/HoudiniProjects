@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<menuDocument>
+  <menu>
+    <separatorItem/>
+    <scriptItem id="quick_wedge_flipbook">
+      <label>Quick Wedge Flipbook...</label>
+      <context>
+        <expression>
+          <![CDATA[
+parms = kwargs.get("parms") or []
+if not parms:
+    return False
+t = parms[0].parmTemplate().type()
+T = hou.parmTemplateType
+if t in (T.Float, T.Int, T.Toggle, T.Menu):
+    return True
+return t == T.String and bool(parms[0].parmTemplate().menuItems() or parms[0].parmTemplate().itemGeneratorScript())
+]]>
+        </expression>
+      </context>
+      <scriptCode>
+        <![CDATA[
+import os, sys, importlib
+_f = hou.findFile("scripts/python/quick_wedge.py")
+_d = os.path.dirname(_f)
+if _d not in sys.path:
+    sys.path.insert(0, _d)
+import quick_wedge
+importlib.reload(quick_wedge)
+quick_wedge.run(kwargs)
+]]>
+      </scriptCode>
+    </scriptItem>
+  </menu>
+</menuDocument>
