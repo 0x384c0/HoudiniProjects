@@ -1,0 +1,660 @@
+#! F:/Program Files/Nuke17.0v1/nuke-17.0.1.dll -nx
+#write_info WRITE_ACEScg file:"[value root.hip_cache]/render/planets.nuke_comp/planets.nuke_comp.ACEScg.%04d.exr" format:"1920 1080 1" chans:":rgba.red:rgba.green:rgba.blue:" framerange:"1 12" fps:"0" colorspace:"ACEScg		ACES - ACEScg,lin_ap1,lin_ap1_scene" datatype:"16 bit half" transfer:"unknown" views:"main" colorManagement:"OCIO"
+version 17.0 v1
+Root {
+ inputs 0
+ gsv  {
+  __default__ {
+  } 
+}
+ name f:/home/HoudiniProjects/R&D/planets/nuke/planets.nk
+ last_frame 12
+ format "1920 1080 0 0 1920 1080 1 HD_1080"
+ proxy_type scale
+ proxy_format "1024 778 0 0 1024 778 1 1K_Super_35(full-ap)"
+ colorManagement OCIO
+ defaultViewerLUT "OCIO LUTs"
+ workingSpaceLUT scene_linear
+ monitorLut "ACES 2.0 - SDR 100 nits (Rec.709) (sRGB - Display)"
+ monitorOutLUT "ACES 2.0 - SDR 100 nits (Rec.709) (sRGB - Display)"
+ int8Lut matte_paint
+ int16Lut texture_paint
+ logLut compositing_log
+ floatLut scene_linear
+ addUserKnob {20 project l Project}
+ addUserKnob {1 hip_cache l "\$HIP_CACHE" t "\$HIP_CACHE from the environment (TOP jobs get the hip value), else this default; every Read/Write path builds on it"}
+ hip_cache "\[expr \{\[info exists ::env(HIP_CACHE)] ? \$::env(HIP_CACHE) : \"F:/home/houdini_cache/planets\"\}]"
+}
+BackdropNode {
+ inputs 0
+ name BD_cam
+ tile_color 0x2f4a3aff
+ label "<b>Camera</b>\nARRI ALEXA Mini LF, LF Open Gate,\n33.3 mm of 36.70 used\nCooke Anamorphic/i FF+ 40 mm 1.8x\n= 73.7 deg, same as the CG camera"
+ note_font_size 22
+ xpos -300
+ ypos 820
+ bdwidth 560
+ bdheight 360
+ z_order -1
+}
+BackdropNode {
+ inputs 0
+ name BD_lens
+ tile_color 0x4a3f2aff
+ label "<b>Lens glare</b>: FlareSim ghosts (overscan), sun glare, bloom, streak, halation"
+ note_font_size 22
+ xpos -600
+ ypos 160
+ bdwidth 1460
+ bdheight 340
+ z_order -1
+}
+BackdropNode {
+ inputs 0
+ name BD_match
+ tile_color 0x3a4a5aff
+ label "<b>Match move</b> (USD from Houdini)"
+ note_font_size 22
+ xpos -930
+ ypos -70
+ bdwidth 330
+ bdheight 310
+ z_order -1
+}
+BackdropNode {
+ inputs 0
+ name BD_sky
+ tile_color 0x2a2f4aff
+ label "<b>Sky</b> NASA star sphere + sun"
+ note_font_size 22
+ xpos -590
+ ypos -590
+ bdwidth 330
+ bdheight 720
+ z_order -1
+}
+DirectLight1 {
+ inputs 0
+ constraint_maintain_offset_frame 0
+ source_prim_path /lights/sun
+ file_source_enabled true
+ file "\[value root.hip_cache]/usd/top/ropusd_comp_scene/planets.ropusd_comp_scene.usd"
+ name SUN
+ label "Houdini sun (USD)"
+ xpos -880
+}
+NoOp {
+ inputs 0
+ name SUN_2D
+ label "sun seen by CAM"
+ xpos -880
+ ypos 150
+ addUserKnob {20 sun}
+ addUserKnob {7 cam_scale}
+ cam_scale {{sqrt(pow(CAM.world_matrix.0,2)+pow(CAM.world_matrix.4,2)+pow(CAM.world_matrix.8,2))}}
+ addUserKnob {7 dx t "sun direction in camera space"}
+ dx {{(SUN.world_matrix.2*CAM.world_matrix.0+SUN.world_matrix.6*CAM.world_matrix.4+SUN.world_matrix.10*CAM.world_matrix.8)/cam_scale}}
+ addUserKnob {7 dy t "sun direction in camera space"}
+ dy {{(SUN.world_matrix.2*CAM.world_matrix.1+SUN.world_matrix.6*CAM.world_matrix.5+SUN.world_matrix.10*CAM.world_matrix.9)/cam_scale}}
+ addUserKnob {7 dz t "sun direction in camera space"}
+ dz {{-(SUN.world_matrix.2*CAM.world_matrix.2+SUN.world_matrix.6*CAM.world_matrix.6+SUN.world_matrix.10*CAM.world_matrix.10)/cam_scale}}
+ addUserKnob {7 f_px t "focal length in pixels"}
+ f_px {{root.width*CAM.focal/CAM.haperture}}
+ addUserKnob {7 px}
+ px {{root.width/2+f_px*dx/max(dz,0.001)}}
+ addUserKnob {7 py}
+ py {{root.height/2+f_px*dy/max(dz,0.001)}}
+ addUserKnob {7 radius_px}
+ radius_px {{f_px*tan(SUN.angle/2*3.14159265/180)/pow(max(dz,0.001),1.5)}}
+ addUserKnob {7 radiance t "Karma distant light intensity (normalized) / solid angle = radiance of the disc"}
+ radiance {{SUN.intensity/(3.14159265*pow(SUN.angle/2*3.14159265/180,2))}}
+}
+NoOp {
+ inputs 0
+ name EARTH_2D
+ label "earth limb seen by CAM"
+ xpos -760
+ ypos 150
+ addUserKnob {20 earth}
+ addUserKnob {7 len}
+ len {{sqrt(pow(CAM.world_matrix.3,2)+pow(CAM.world_matrix.7,2)+pow(CAM.world_matrix.11,2))}}
+ addUserKnob {7 ux}
+ ux {{(CAM.world_matrix.3*CAM.world_matrix.0+CAM.world_matrix.7*CAM.world_matrix.4+CAM.world_matrix.11*CAM.world_matrix.8)/len/SUN_2D.cam_scale}}
+ addUserKnob {7 uy}
+ uy {{(CAM.world_matrix.3*CAM.world_matrix.1+CAM.world_matrix.7*CAM.world_matrix.5+CAM.world_matrix.11*CAM.world_matrix.9)/len/SUN_2D.cam_scale}}
+ addUserKnob {7 uz}
+ uz {{(CAM.world_matrix.3*CAM.world_matrix.2+CAM.world_matrix.7*CAM.world_matrix.6+CAM.world_matrix.11*CAM.world_matrix.10)/len/SUN_2D.cam_scale}}
+ addUserKnob {7 vpx}
+ vpx {{root.width/2+SUN_2D.f_px*ux/uz*-1}}
+ addUserKnob {7 vpy}
+ vpy {{root.height/2+SUN_2D.f_px*uy/uz*-1}}
+ addUserKnob {7 vx}
+ vx {{(SUN_2D.px-vpx)/(SUN_2D.py-vpy)}}
+}
+Read {
+ inputs 0
+ file_type exr
+ file "\[value root.hip_cache]/render/planets.usdrender_planet/planets.usdrender_planet.ACEScg.####.exr"
+ last 12
+ origlast 12
+ name CG
+ label "Karma beauty, ACEScg"
+ xpos 0
+ ypos -200
+}
+set N849c8000 [stack 0]
+Clamp {
+ channels rgb
+ maximum 30
+ name bloom_source
+ label "sun handled by SunGlare"
+ xpos 200
+ ypos 250
+}
+set Nae205e00 [stack 0]
+Expression {
+ expr0 max(r-threshold,0)
+ expr1 max(g-threshold,0)
+ expr2 max(b-threshold,0)
+ name halation_source
+ label "bright edges"
+ xpos 780
+ ypos 250
+ addUserKnob {20 User}
+ addUserKnob {7 threshold R 0 5}
+ threshold 0.6
+}
+Blur {
+ channels rgb
+ size 9
+ name halation_blur
+ xpos 780
+ ypos 350
+}
+Multiply {
+ channels rgb
+ value {0.12 0.035 0.01 1}
+ name halation_tint
+ label "red-orange glow around\ncontrasty highlights"
+ xpos 780
+ ypos 420
+}
+push $Nae205e00
+Expression {
+ expr0 max(r-threshold,0)
+ expr1 max(g-threshold,0)
+ expr2 max(b-threshold,0)
+ name streak_source
+ xpos 560
+ ypos 250
+ addUserKnob {20 User}
+ addUserKnob {7 threshold R 0 20}
+ threshold 2
+}
+Blur {
+ channels rgb
+ size {500 1.5}
+ filter triangle
+ name streak_blur
+ xpos 560
+ ypos 350
+}
+Multiply {
+ channels rgb
+ value {0.25 0.5 1 1}
+ name streak_tint
+ label "blue coating streak"
+ xpos 560
+ ypos 420
+}
+push $Nae205e00
+Blur {
+ channels rgb
+ size 220
+ name bloom_220
+ xpos 420
+ ypos 350
+}
+Multiply {
+ channels rgb
+ value 0.006
+ name bloom_220_gain
+ xpos 420
+ ypos 420
+}
+push $Nae205e00
+Blur {
+ channels rgb
+ size 45
+ name bloom_45
+ xpos 310
+ ypos 350
+}
+Multiply {
+ channels rgb
+ value 0.02
+ name bloom_45_gain
+ xpos 310
+ ypos 420
+}
+push $Nae205e00
+Blur {
+ channels rgb
+ size 10
+ name bloom_10
+ xpos 200
+ ypos 350
+}
+Multiply {
+ channels rgb
+ value 0.05
+ name bloom_10_gain
+ xpos 200
+ ypos 420
+}
+push $N849c8000
+BlinkScript {
+ recompileCount 1
+ KernelDescription "3 \"SunGlare\" iterate pixelWise 7942ad600a29bcf19824c3ea9acc377afacdb52bb0bec184b62527b296023184 2 \"src\" Read Random \"dst\" Write Point 33 \"sun\" Float 2 AABwRAAAB0Q= \"sun_in_front\" Float 1 AACAPw== \"radiance\" Float 1 AAB6RA== \"sun_radius\" Float 1 AADAQA== \"corona_gain\" Float 1 MzOzPg== \"corona_radius\" Float 1 zcxMPw== \"halo_gain\" Float 1 MzMzPw== \"halo_radius\" Float 1 AAAgQQ== \"halo_power\" Float 1 mpkZQA== \"glow_gain\" Float 1 mpmZPw== \"glow_radius\" Float 1 AABIQw== \"veil_gain\" Float 1 AACAPw== \"center_boost\" Float 1 AAAAQA== \"center_radius\" Float 1 AAAAPw== \"streak_gain\" Float 1 AACAPw== \"streak_length\" Float 1 AACCQw== \"streak_width\" Float 1 AACAPw== \"streak_skirt\" Float 1 j8J1PQ== \"streak_tint\" Float 3 AACAPgAAAD8AAIA/AAAAAA== \"streak_layers\" Float 1 AADAQA== \"streak_seed\" Float 1 AACgQA== \"streak_breakup\" Float 1 MzMzPw== \"streak_drift\" Float 1 AACAPw== \"rays_gain\" Float 1 AAAAPw== \"rays_length\" Float 1 AACMQg== \"rays_seed\" Float 1 AABAQA== \"rays_sharpness\" Float 1 AAAgQQ== \"rays_drift\" Float 1 AACAPw== \"offscreen_falloff\" Float 1 AIA7RQ== \"offscreen_veil\" Float 1 AAAAQA== \"offscreen_veil_radius\" Float 1 AAC+Qw== \"veil_start_inside\" Float 1 AACvQw== \"veil_full_outside\" Float 1 AAAWQw== 33 \"sun\" 2 1 Default \"sunInFront\" 1 1 Default \"radiance\" 1 1 Default \"sunRadius\" 1 1 Default \"coronaGain\" 1 1 Default \"coronaRadius\" 1 1 Default \"haloGain\" 1 1 Default \"haloRadius\" 1 1 Default \"haloPower\" 1 1 Default \"glowGain\" 1 1 Default \"glowRadius\" 1 1 Default \"veilGain\" 1 1 Default \"centerBoost\" 1 1 Default \"centerRadius\" 1 1 Default \"streakGain\" 1 1 Default \"streakLength\" 1 1 Default \"streakWidth\" 1 1 Default \"streakSkirt\" 1 1 Default \"streakTint\" 3 1 Default \"streakLayers\" 1 1 Default \"streakSeed\" 1 1 Default \"streakBreakup\" 1 1 Default \"streakDrift\" 1 1 Default \"raysGain\" 1 1 Default \"raysLength\" 1 1 Default \"raysSeed\" 1 1 Default \"raysSharpness\" 1 1 Default \"raysDrift\" 1 1 Default \"offscreenFalloff\" 1 1 Default \"offscreenVeil\" 1 1 Default \"offscreenVeilRadius\" 1 1 Default \"veilInside\" 1 1 Default \"veilOutside\" 1 1 Default 0"
+ kernelSource "// Analytic glare of the sun: corona (soft blooming edge of the disc), halo/veil, layered anamorphic\n// streaks (offset, coloured, broken), irregular rays. Streaks and rays shift with the sun's position\n// in frame. Works for a sun outside the frame too (the sky outside the plate counts as clear).\n// Input src: CG plate, its alpha hides the sun.\nkernel SunGlare : ImageComputationKernel<ePixelWise>\n\{\n  Image<eRead, eAccessRandom, eEdgeClamped> src;\n  Image<eWrite> dst;\n  param:\n    float2 sun;        // px\n    float sunInFront;\n    float radiance;    // scene linear\n    float sunRadius;   // px\n    float coronaGain, coronaRadius;\n    float haloGain, haloRadius, haloPower, glowGain, glowRadius, veilGain, centerBoost, centerRadius;\n    float streakGain, streakLength, streakWidth, streakSkirt;\n    float3 streakTint;\n    float streakLayers, streakSeed, streakBreakup, streakDrift;\n    float raysGain, raysLength, raysSeed, raysSharpness, raysDrift;\n    float offscreenFalloff, offscreenVeil, offscreenVeilRadius, veilInside, veilOutside;\n  void define() \{\n    defineParam(sun, \"sun\", float2(960.0f, 540.0f));\n    defineParam(sunInFront, \"sun_in_front\", 1.0f);\n    defineParam(radiance, \"radiance\", 1000.0f);\n    defineParam(sunRadius, \"sun_radius\", 6.0f);\n    defineParam(coronaGain, \"corona_gain\", 0.35f);\n    defineParam(coronaRadius, \"corona_radius\", 0.8f);   // in sun radii\n    defineParam(haloGain, \"halo_gain\", 0.7f);\n    defineParam(haloRadius, \"halo_radius\", 10.0f);\n    defineParam(haloPower, \"halo_power\", 2.4f);\n    defineParam(glowGain, \"glow_gain\", 1.2f);\n    defineParam(glowRadius, \"glow_radius\", 200.0f);\n    defineParam(veilGain, \"veil_gain\", 1.0f);\n    defineParam(centerBoost, \"center_boost\", 2.0f);\n    defineParam(centerRadius, \"center_radius\", 0.5f);\n    defineParam(streakGain, \"streak_gain\", 1.0f);\n    defineParam(streakLength, \"streak_length\", 260.0f);\n    defineParam(streakWidth, \"streak_width\", 1.0f);\n    defineParam(streakSkirt, \"streak_skirt\", 0.06f);\n    defineParam(streakTint, \"streak_tint\", float3(0.25f, 0.5f, 1.0f));\n    defineParam(streakLayers, \"streak_layers\", 6.0f);   // extra offset streaks\n    defineParam(streakSeed, \"streak_seed\", 5.0f);\n    defineParam(streakBreakup, \"streak_breakup\", 0.7f); // 0 = uniform, 1 = broken into pieces\n    defineParam(streakDrift, \"streak_drift\", 1.0f);     // how much streaks shift with the sun position\n    defineParam(raysGain, \"rays_gain\", 0.5f);\n    defineParam(raysLength, \"rays_length\", 70.0f);\n    defineParam(raysSeed, \"rays_seed\", 3.0f);\n    defineParam(raysSharpness, \"rays_sharpness\", 10.0f);\n    defineParam(raysDrift, \"rays_drift\", 1.0f);         // how much rays turn / change with the sun position\n    defineParam(offscreenFalloff, \"offscreen_falloff\", 3000.0f);\n    defineParam(offscreenVeil, \"offscreen_veil\", 2.0f);  // broad lift when the sun is just outside the frame\n    defineParam(offscreenVeilRadius, \"offscreen_veil_radius\", 380.0f);\n    defineParam(veilInside, \"veil_start_inside\", 350.0f);   // px inside the frame edge where the veil starts growing\n    defineParam(veilOutside, \"veil_full_outside\", 150.0f);  // px outside the edge where it is full\n  \}\n  float sstep(float a, float b, float x) \{ float t = clamp((x - a) / (b - a), 0.0f, 1.0f); return t * t * (3.0f - 2.0f * t); \}\n  float hash(float n) \{ float v = sin(n * 12.9898f + raysSeed * 78.233f) * 43758.5453f; return v - floor(v); \}\n  float hash2(float n) \{ float v = sin(n * 39.3467f + streakSeed * 11.135f) * 43758.5453f; return v - floor(v); \}\n  // periodic value noise on the circle: cells around 360 deg\n  float cnoise(float a, float cells, float o) \{\n    float t = a / 6.2831853f * cells; float i = floor(t); float f = t - i;\n    float h0 = hash(fmod(fmod(i, cells) + cells, cells) + o); float h1 = hash(fmod(fmod(i + 1.0f, cells) + cells, cells) + o);\n    f = f * f * (3.0f - 2.0f * f);\n    return h0 + (h1 - h0) * f;\n  \}\n  // 1D value noise along a streak\n  float lnoise(float x, float o) \{\n    float i = floor(x); float f = x - i; f = f * f * (3.0f - 2.0f * f);\n    float h0 = hash2(i + o); float h1 = hash2(i + 1.0f + o);\n    return h0 + (h1 - h0) * f;\n  \}\n  float fbm(float x, float o) \{ return 0.65f * lnoise(x, o) + 0.35f * lnoise(x * 2.7f + 3.1f, o + 31.0f); \}\n  float3 palette(float h) \{\n    if (h < 0.3f) return float3(0.2f, 0.45f, 1.0f);   // coating blue\n    if (h < 0.5f) return float3(0.15f, 0.75f, 1.0f);  // cyan\n    if (h < 0.65f) return float3(0.55f, 0.35f, 1.0f); // violet\n    if (h < 0.85f) return float3(1.0f, 0.55f, 0.22f); // amber\n    return float3(0.85f, 0.9f, 1.0f);                 // near white\n  \}\n  float transmittance() \{\n    int r = max(1, int(sunRadius)); int st = max(1, r / 2);\n    float a = 0.0f; float n = 0.0f;\n    for (int y = -r; y <= r; y += st) for (int x = -r; x <= r; x += st) \{\n      int ix = int(floor(sun.x)) + x; int iy = int(floor(sun.y)) + y;\n      float al = 0.0f;\n      if (ix >= src.bounds.x1 && ix < src.bounds.x2 && iy >= src.bounds.y1 && iy < src.bounds.y2) al = clamp(src(ix, iy, 3), 0.0f, 1.0f);\n      a += 1.0f - al; n += 1.0f;\n    \}\n    return a / n;\n  \}\n  void process(int2 pos) \{\n    float ox = max(max(float(src.bounds.x1) - sun.x, sun.x - float(src.bounds.x2)), 0.0f);\n    float oy = max(max(float(src.bounds.y1) - sun.y, sun.y - float(src.bounds.y2)), 0.0f);\n    float od = sqrt(ox*ox + oy*oy);\n    float vis = transmittance() * sunInFront * exp(-od / offscreenFalloff);\n    float flux = radiance * 3.14159f * sunRadius * sunRadius * vis;\n    // sun position in frame: -1..1 across the width\n    float hw = 0.5f * float(src.bounds.x2 - src.bounds.x1);\n    float cx = (sun.x - 0.5f * float(src.bounds.x1 + src.bounds.x2)) / hw;\n    float cy = (sun.y - 0.5f * float(src.bounds.y1 + src.bounds.y2)) / hw;\n    float boost = 1.0f + centerBoost * exp(-(cx*cx + cy*cy) / (centerRadius * centerRadius));\n    float dx = float(pos.x) + 0.5f - sun.x;\n    float dy = float(pos.y) + 0.5f - sun.y;\n    float r = sqrt(dx*dx + dy*dy);\n    float re = sqrt(dx*dx / 1.35f + dy*dy);\n    float R = max(sunRadius, 0.7f);\n    // corona: the disc blooms into the sky (no hard edge between the clipped sun and black space)\n    float corona = coronaGain * 1e-5f * exp(-max(re - R, 0.0f) / (R * coronaRadius))\n                 + coronaGain * 2e-7f / (1.0f + pow(max(re - R, 0.0f) / (R * 3.0f), 3.0f));\n    float halo = haloGain * 1e-6f / pow(1.0f + (re*re) / (haloRadius*haloRadius), haloPower * 0.5f);\n    float glow = glowGain * 1e-8f / pow(1.0f + (re*re) / (glowRadius*glowRadius), 1.5f);\n    float veil = veilGain * 1e-9f * exp(-r / 700.0f);\n    // broad veiling glare: strong once the sun leaves the frame (lifts the frame edge)\n    // the sun glow grows into it: ramps in over a signed distance to the frame edge (inside < 0 < outside),\n    // widening from the glow radius to the veil radius and spreading along the edge\n    float din = min(min(sun.x - float(src.bounds.x1), float(src.bounds.x2) - sun.x), min(sun.y - float(src.bounds.y1), float(src.bounds.y2) - sun.y));\n    float sd = od > 0.0f ? od : -max(din, 0.0f);\n    float offw = sstep(-veilInside, veilOutside, sd);\n    float vr = glowRadius + (offscreenVeilRadius - glowRadius) * offw;\n    float edgeH = (min(sun.y - float(src.bounds.y1), float(src.bounds.y2) - sun.y) < min(sun.x - float(src.bounds.x1), float(src.bounds.x2) - sun.x)) ? 1.0f : 0.0f;\n    float spread = 1.0f + 0.6f * offw;           // stretched along the nearest edge\n    float vx = dx / (edgeH > 0.5f ? spread : 1.0f); float vy = dy / (edgeH > 0.5f ? 1.0f : spread);\n    float oveil = offscreenVeil * 3e-8f * offw * offw / (1.0f + (vx*vx + vy*vy) / (vr*vr));\n    // main streak: the disc smeared sideways, as tall as the disc, colour shifts left to right\n    float ax = fabs(dx); float w = R * streakWidth;\n    float side = dx < 0.0f ? -1.0f : 1.0f;\n    float lenMain = streakLength * (1.0f - 0.35f * side * cx * streakDrift);   // longer towards frame centre\n    float vprof = 0.4f / (1.0f + pow(fabs(dy) / w, 3.0f)) + 0.6f / (1.0f + pow(fabs(dy) / (0.3f * w), 2.0f));\n    float hprof = 1.0f / (1.0f + pow(ax / lenMain, 1.4f));\n    float mainMod = 1.0f - 0.75f * streakBreakup * sstep(0.3f, 0.8f, fbm(dx / 260.0f + cx * 4.0f * streakDrift, 7.0f)) * sstep(3.0f * R, 12.0f * R, ax);\n    float skirt = streakSkirt * exp(-ax / (lenMain * 2.5f)) * exp(-fabs(dy) / (w * 6.0f));\n    float st = streakGain * 4e-8f * (vprof * hprof * mainMod + skirt);\n    float3 tL = streakTint; float3 tR = streakTint * 0.35f + palette(hash2(3.0f)) * 0.65f;\n    float3 streak = (tL + (tR - tL) * sstep(-40.0f * R, 40.0f * R, dx)) * st;\n    // extra streaks: own vertical offset, thickness, colours per side, lengths, breaks\n    int nl = int(streakLayers);\n    for (int i = 0; i < nl; i++) \{\n      float fi = float(i) * 13.0f;\n      float off = (hash2(fi + 1.0f) - 0.5f) * R * 3.0f + (hash2(fi + 2.0f) - 0.5f) * 2.0f * cy * 40.0f * streakDrift;\n      float wi = R * (0.15f + 0.7f * hash2(fi + 3.0f));\n      float lenL = streakLength * (0.4f + 2.2f * hash2(fi + 4.0f)) * (1.0f + 0.6f * cx * streakDrift);\n      float lenR = streakLength * (0.4f + 2.2f * hash2(fi + 5.0f)) * (1.0f - 0.6f * cx * streakDrift);\n      float shift = (hash2(fi + 6.0f) - 0.5f) * 60.0f * R * cx * streakDrift;   // centre slides with the sun\n      float x = dx - shift; float L = max(x < 0.0f ? lenL : lenR, 1.0f);\n      float y = dy - off;\n      float v = 1.0f / (1.0f + pow(fabs(y) / wi, 2.5f));\n      float h = 1.0f / (1.0f + pow(fabs(x) / L, 2.0f));\n      float n = fbm(x / (150.0f + 450.0f * hash2(fi + 7.0f)) + cx * 6.0f * streakDrift + cy * 3.0f * streakDrift, fi);\n      float br = 1.0f - streakBreakup + streakBreakup * sstep(0.25f, 0.75f, n);\n      float gi = (0.15f + 0.5f * hash2(fi + 8.0f)) * streakGain * 4e-8f;\n      float3 cL = palette(hash2(fi + 9.0f)); float3 cR = palette(hash2(fi + 10.0f));\n      float3 col = cL + (cR - cL) * sstep(-L, L, x);\n      streak += col * (gi * v * h * br);\n    \}\n    // irregular rays: noise over the angle, each ray with its own length; they turn and change with the sun position\n    float ang = atan2(dy, dx);\n    float rays = 0.0f;\n    float cells\[3] = \{36.0f, 97.0f, 251.0f\};\n    float amps\[3] = \{1.0f, 0.6f, 0.35f\};\n    float rates\[3] = \{0.12f, -0.2f, 0.33f\};\n    for (int k = 0; k < 3; k++) \{\n      float rot = rates\[k] * (cx + 0.5f * cy) * raysDrift;\n      float n = cnoise(ang + rot, cells\[k], 100.0f * float(k));\n      float len = raysLength * (0.25f + 1.75f * pow(cnoise(ang - 1.7f * rot, cells\[k], 100.0f * float(k) + 50.0f), 2.0f));\n      rays += amps\[k] * pow(n, raysSharpness) * exp(-r / len);\n    \}\n    rays *= raysGain * 3e-7f / (1.0f + r * 0.04f);\n    float g = (corona + halo + glow + veil) * boost + rays + oveil;\n    SampleType(dst) o;\n    o\[0] = flux * (g * 1.0f + streak.x);\n    o\[1] = flux * (g * 0.96f + streak.y);\n    o\[2] = flux * (g * 0.90f + streak.z);\n    o\[3] = 0.0f;\n    dst() = o;\n  \}\n\};\n"
+ rebuild ""
+ SunGlare_sun {{SUN_2D.px} {SUN_2D.py}}
+ SunGlare_sun_in_front {{SUN_2D.dz>0}}
+ SunGlare_radiance {{SUN_2D.radiance}}
+ SunGlare_sun_radius {{SUN_2D.radius_px}}
+ rebuild_finalise ""
+ name SunGlare
+ xpos -200
+ ypos 250
+}
+push $N849c8000
+Reformat {
+ format "2880 2160 0 0 2880 2160 1 overscan_1_5x"
+ resize none
+ name overscan_1_5x
+ label "plate padded: the sun flares\neven when it is outside the frame"
+ xpos -560
+ ypos 200
+}
+AdjBBox {
+ numpixels {480 540}
+ name overscan_bbox
+ xpos -560
+ ypos 225
+}
+Expression {
+ temp_name0 d
+ temp_expr0 sqrt(pow((x+.5-(width-root.width)/2-SUN_2D.px),2)+pow((y+.5-(height-root.height)/2-SUN_2D.py),2))/SUN_2D.radius_px
+ temp_name1 s
+ temp_expr1 SUN_2D.dz>0?SUN_2D.radiance*(0.4+0.6*(d<1?sqrt(1-d*d):0))*clamp((1-d)*SUN_2D.radius_px+.5):0
+ temp_name2 t
+ temp_expr2 clamp(1-a)
+ expr0 s*pow(t,.75)
+ expr1 s*t
+ expr2 s*pow(t,1.5)
+ expr3 0
+ name FLARE_SOURCE
+ label "sun disc seen through the plate alpha\n(clear sky outside the frame)"
+ xpos -560
+ ypos 250
+}
+Reformat {
+ type "to box"
+ box_width 2880
+ box_height 3888
+ box_fixed true
+ resize distort
+ name unsqueeze_sensor_1_8x
+ label "sensor plane of the anamorphic:\nheight x 1.8 (keeps full detail)"
+ xpos -560
+ ypos 300
+}
+FlareSim {
+ lens_file C:/Users/Admin/.nuke/plugins/FlareSim/lenses/lens_files/Leica_40mm_(Leica_Summilux_C_40mm_T1.4).lens
+ flare_gain 2.5
+ ray_grid 4000
+ pupil_jitter Stratified
+ threshold 200
+ max_sources 256
+ downsample 1
+ cluster_radius 24
+ fov_use_sensor true
+ sensor_w 49.95
+ sensor_h 67.43
+ focal_length 40
+ aperture_blades 9
+ spectral_samples 11
+ ghost_blur 0.0015
+ output_mode "Flare as RGB"
+ name FLARESIM
+ xpos -560
+ ypos 350
+}
+Reformat {
+ type "to box"
+ box_width 2880
+ box_height 2160
+ box_fixed true
+ resize distort
+ name squeeze_back
+ xpos -560
+ ypos 400
+}
+Reformat {
+ format "1920 1080 0 0 1920 1080 1 HD_1080"
+ resize none
+ name crop_overscan
+ xpos -560
+ ypos 450
+}
+push $N849c8000
+Camera4 {
+ inputs 0
+ constraint_maintain_offset_frame 0
+ source_prim_path /cameras/camera
+ file_source_enabled true
+ file "\[value root.hip_cache]/usd/top/ropusd_comp_scene/planets.ropusd_comp_scene.usd"
+ name CAM
+ label "Houdini camera (USD)"
+ xpos -700
+}
+Read {
+ inputs 0
+ file_type exr
+ file "\[value root.hip_cache]/stars/starmap_2020_16k_lin_srgb.exr"
+ name STARMAP
+ label "NASA SVS Deep Star Maps 2020"
+ xpos -400
+ ypos -500
+}
+push 0
+GeoSphere {
+ inputs 2
+ rows 90
+ columns 180
+ radius 1000
+ rot_order YXZ
+ rotate {{target_lat-90} {sidereal} 0}
+ scaling {-1 1 1}
+ name STAR_SPHERE
+ label "celestial sphere\npole = Earth axis at the target"
+ xpos -400
+ ypos -300
+ addUserKnob {20 sky}
+ addUserKnob {7 target_lat t "latitude under the camera target (orient_to_target_earth)" R 0 360}
+ target_lat 2.97
+ addUserKnob {7 sidereal t "spin of the sky around the pole, degrees (art-directed)" R 0 360}
+ sidereal 80
+}
+GeoTransform {
+ useMatrix true
+ matrix {
+  
+      {{SUN.world_matrix.0*SUN.world_matrix.0(ref_frame)+SUN.world_matrix.1*SUN.world_matrix.1(ref_frame)+SUN.world_matrix.2*SUN.world_matrix.2(ref_frame)} {SUN.world_matrix.0*SUN.world_matrix.4(ref_frame)+SUN.world_matrix.1*SUN.world_matrix.5(ref_frame)+SUN.world_matrix.2*SUN.world_matrix.6(ref_frame)} {SUN.world_matrix.0*SUN.world_matrix.8(ref_frame)+SUN.world_matrix.1*SUN.world_matrix.9(ref_frame)+SUN.world_matrix.2*SUN.world_matrix.10(ref_frame)} 0}
+      {{SUN.world_matrix.4*SUN.world_matrix.0(ref_frame)+SUN.world_matrix.5*SUN.world_matrix.1(ref_frame)+SUN.world_matrix.6*SUN.world_matrix.2(ref_frame)} {SUN.world_matrix.4*SUN.world_matrix.4(ref_frame)+SUN.world_matrix.5*SUN.world_matrix.5(ref_frame)+SUN.world_matrix.6*SUN.world_matrix.6(ref_frame)} {SUN.world_matrix.4*SUN.world_matrix.8(ref_frame)+SUN.world_matrix.5*SUN.world_matrix.9(ref_frame)+SUN.world_matrix.6*SUN.world_matrix.10(ref_frame)} 0}
+      {{SUN.world_matrix.8*SUN.world_matrix.0(ref_frame)+SUN.world_matrix.9*SUN.world_matrix.1(ref_frame)+SUN.world_matrix.10*SUN.world_matrix.2(ref_frame)} {SUN.world_matrix.8*SUN.world_matrix.4(ref_frame)+SUN.world_matrix.9*SUN.world_matrix.5(ref_frame)+SUN.world_matrix.10*SUN.world_matrix.6(ref_frame)} {SUN.world_matrix.8*SUN.world_matrix.8(ref_frame)+SUN.world_matrix.9*SUN.world_matrix.9(ref_frame)+SUN.world_matrix.10*SUN.world_matrix.10(ref_frame)} 0}
+      {0 0 0 1}
+ }
+ constraint_maintain_offset_frame 0
+ name sky_follows_sun
+ label "rotates the sky with the sun\n(sun fixed among the stars)"
+ xpos -400
+ ypos -230
+ addUserKnob {20 follow}
+ addUserKnob {3 ref_frame l "reference frame" t "frame at which the sky has the orientation set on STAR_SPHERE"}
+ ref_frame 1
+}
+Constant {
+ inputs 0
+ channels rgb
+ format "1920 1080 0 0 1920 1080 1 HD_1080"
+ name HD_BLACK
+ xpos -560
+ ypos -300
+}
+ScanlineRender2 {
+ inputs 3
+ camera_sample_mode 4(2x2)
+ camera_motion_blur false
+ camera_lens_blur false
+ object_motion_blur false
+ lighting_enable_mode off
+ name STARS
+ xpos -400
+ ypos -150
+}
+Grade {
+ blackpoint 0.05
+ white 2
+ name stars_gain
+ label "exposure of the sky:\nonly the brightest stars, dark space"
+ xpos -400
+ ypos -80
+}
+BlinkScript {
+ recompileCount 1
+ KernelDescription "3 \"StarMotionBlur\" iterate pixelWise 2fa2dc3210fa00c31793110fba2761bcbea127d532f0c0be680c467308388283 2 \"src\" Read Random \"dst\" Write Point 9 \"cam\" Float 16 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA== \"camOpen\" Float 16 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA== \"camClose\" Float 16 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA== \"sun\" Float 16 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA== \"sunOpen\" Float 16 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA== \"sunClose\" Float 16 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA== \"focal_px\" Float 1 AACgRA== \"shutter\" Float 1 AACAPg== \"samples\" Int 1 EAAAAA== 9 \"cam\" 16 1 Default \"camOpen\" 16 1 Default \"camClose\" 16 1 Default \"sun\" 16 1 Default \"sunOpen\" 16 1 Default \"sunClose\" 16 1 Default \"focalPx\" 1 1 Default \"shutter\" 1 1 Default \"samples\" 1 1 Default 0"
+ kernelSource "// Motion blur of the star sphere from the real camera and sky motion (the sky turns with the sun).\n// Each pixel's ray is moved through the shutter: d' = C'^T S' S^T C d, projected, and the image is\n// sampled along that path. Matrices are the USD world matrices (row-major, column vectors).\nkernel StarMotionBlur : ImageComputationKernel<ePixelWise>\n\{\n  Image<eRead, eAccessRandom, eEdgeClamped> src;\n  Image<eWrite> dst;\n  param:\n    float4x4 cam, camOpen, camClose, sun, sunOpen, sunClose;\n    float focalPx, shutter;\n    int samples;\n  void define() \{\n    defineParam(focalPx, \"focal_px\", 1280.0f);\n    defineParam(shutter, \"shutter\", 0.25f);   // frames\n    defineParam(samples, \"samples\", 16);\n  \}\n  float3 col(float4x4 m, int c) \{              // normalized column c of the 3x3 part\n    float3 v = float3(m\[0]\[c], m\[1]\[c], m\[2]\[c]);\n    return v / length(v);\n  \}\n  // world = M * local  -> local = M^T * world (rotation part only)\n  float3 toWorld(float4x4 m, float3 v) \{ return col(m, 0) * v.x + col(m, 1) * v.y + col(m, 2) * v.z; \}\n  float3 toLocal(float4x4 m, float3 w) \{ return float3(dot(col(m, 0), w), dot(col(m, 1), w), dot(col(m, 2), w)); \}\n  float2 project(float3 d, float2 c) \{ return float2(c.x + focalPx * d.x / -d.z, c.y + focalPx * d.y / -d.z); \}\n  float smp(float x, float y, int ch) \{\n    x -= 0.5f; y -= 0.5f;\n    float fx = floor(x); float fy = floor(y); float tx = x - fx; float ty = y - fy;\n    int x0 = clamp(int(fx), src.bounds.x1, src.bounds.x2 - 1); int x1 = clamp(int(fx) + 1, src.bounds.x1, src.bounds.x2 - 1);\n    int y0 = clamp(int(fy), src.bounds.y1, src.bounds.y2 - 1); int y1 = clamp(int(fy) + 1, src.bounds.y1, src.bounds.y2 - 1);\n    return (src(x0,y0,ch)*(1.0f-tx) + src(x1,y0,ch)*tx)*(1.0f-ty) + (src(x0,y1,ch)*(1.0f-tx) + src(x1,y1,ch)*tx)*ty;\n  \}\n  void process(int2 pos) \{\n    float2 c = float2(0.5f * float(src.bounds.x1 + src.bounds.x2), 0.5f * float(src.bounds.y1 + src.bounds.y2));\n    float2 p = float2(float(pos.x) + 0.5f, float(pos.y) + 0.5f);\n    float3 d = normalize(float3(p.x - c.x, p.y - c.y, -focalPx));\n    // sky direction of this ray now, then where that sky point is at shutter open / close\n    float3 s = toLocal(sun, toWorld(cam, d));\n    float2 pa = project(toLocal(camOpen, toWorld(sunOpen, s)), c);\n    float2 pb = project(toLocal(camClose, toWorld(sunClose, s)), c);\n    // gather: a star at p at time t sits at p - (pa - p) ... along the path, symmetric shutter\n    float2 va = p - (pa - p); float2 vb = p - (pb - p);\n    SampleType(dst) o; o\[0] = 0.0f; o\[1] = 0.0f; o\[2] = 0.0f; o\[3] = 0.0f;\n    int n = max(samples, 1);\n    for (int i = 0; i < n; i++) \{\n      float t = (float(i) + 0.5f) / float(n);\n      float2 q = va + (vb - va) * t;\n      for (int ch = 0; ch < 3; ch++) o\[ch] += smp(q.x, q.y, ch);\n    \}\n    o\[0] /= float(n); o\[1] /= float(n); o\[2] /= float(n);\n    dst() = o;\n  \}\n\};\n"
+ rebuild ""
+ StarMotionBlur_cam {
+  
+      {{CAM.world_matrix.0} {CAM.world_matrix.1} {CAM.world_matrix.2} {CAM.world_matrix.3}}
+      {{CAM.world_matrix.4} {CAM.world_matrix.5} {CAM.world_matrix.6} {CAM.world_matrix.7}}
+      {{CAM.world_matrix.8} {CAM.world_matrix.9} {CAM.world_matrix.10} {CAM.world_matrix.11}}
+      {{CAM.world_matrix.12} {CAM.world_matrix.13} {CAM.world_matrix.14} {CAM.world_matrix.15}}
+ }
+ StarMotionBlur_camOpen {
+  
+      {{CAM.world_matrix.0(frame-StarMotionBlur_shutter/2)} {CAM.world_matrix.1(frame-StarMotionBlur_shutter/2)} {CAM.world_matrix.2(frame-StarMotionBlur_shutter/2)} {CAM.world_matrix.3(frame-StarMotionBlur_shutter/2)}}
+      {{CAM.world_matrix.4(frame-StarMotionBlur_shutter/2)} {CAM.world_matrix.5(frame-StarMotionBlur_shutter/2)} {CAM.world_matrix.6(frame-StarMotionBlur_shutter/2)} {CAM.world_matrix.7(frame-StarMotionBlur_shutter/2)}}
+      {{CAM.world_matrix.8(frame-StarMotionBlur_shutter/2)} {CAM.world_matrix.9(frame-StarMotionBlur_shutter/2)} {CAM.world_matrix.10(frame-StarMotionBlur_shutter/2)} {CAM.world_matrix.11(frame-StarMotionBlur_shutter/2)}}
+      {{CAM.world_matrix.12(frame-StarMotionBlur_shutter/2)} {CAM.world_matrix.13(frame-StarMotionBlur_shutter/2)} {CAM.world_matrix.14(frame-StarMotionBlur_shutter/2)} {CAM.world_matrix.15(frame-StarMotionBlur_shutter/2)}}
+ }
+ StarMotionBlur_camClose {
+  
+      {{CAM.world_matrix.0(frame+StarMotionBlur_shutter/2)} {CAM.world_matrix.1(frame+StarMotionBlur_shutter/2)} {CAM.world_matrix.2(frame+StarMotionBlur_shutter/2)} {CAM.world_matrix.3(frame+StarMotionBlur_shutter/2)}}
+      {{CAM.world_matrix.4(frame+StarMotionBlur_shutter/2)} {CAM.world_matrix.5(frame+StarMotionBlur_shutter/2)} {CAM.world_matrix.6(frame+StarMotionBlur_shutter/2)} {CAM.world_matrix.7(frame+StarMotionBlur_shutter/2)}}
+      {{CAM.world_matrix.8(frame+StarMotionBlur_shutter/2)} {CAM.world_matrix.9(frame+StarMotionBlur_shutter/2)} {CAM.world_matrix.10(frame+StarMotionBlur_shutter/2)} {CAM.world_matrix.11(frame+StarMotionBlur_shutter/2)}}
+      {{CAM.world_matrix.12(frame+StarMotionBlur_shutter/2)} {CAM.world_matrix.13(frame+StarMotionBlur_shutter/2)} {CAM.world_matrix.14(frame+StarMotionBlur_shutter/2)} {CAM.world_matrix.15(frame+StarMotionBlur_shutter/2)}}
+ }
+ StarMotionBlur_sun {
+  
+      {{SUN.world_matrix.0} {SUN.world_matrix.1} {SUN.world_matrix.2} {SUN.world_matrix.3}}
+      {{SUN.world_matrix.4} {SUN.world_matrix.5} {SUN.world_matrix.6} {SUN.world_matrix.7}}
+      {{SUN.world_matrix.8} {SUN.world_matrix.9} {SUN.world_matrix.10} {SUN.world_matrix.11}}
+      {{SUN.world_matrix.12} {SUN.world_matrix.13} {SUN.world_matrix.14} {SUN.world_matrix.15}}
+ }
+ StarMotionBlur_sunOpen {
+  
+      {{SUN.world_matrix.0(frame-StarMotionBlur_shutter/2)} {SUN.world_matrix.1(frame-StarMotionBlur_shutter/2)} {SUN.world_matrix.2(frame-StarMotionBlur_shutter/2)} {SUN.world_matrix.3(frame-StarMotionBlur_shutter/2)}}
+      {{SUN.world_matrix.4(frame-StarMotionBlur_shutter/2)} {SUN.world_matrix.5(frame-StarMotionBlur_shutter/2)} {SUN.world_matrix.6(frame-StarMotionBlur_shutter/2)} {SUN.world_matrix.7(frame-StarMotionBlur_shutter/2)}}
+      {{SUN.world_matrix.8(frame-StarMotionBlur_shutter/2)} {SUN.world_matrix.9(frame-StarMotionBlur_shutter/2)} {SUN.world_matrix.10(frame-StarMotionBlur_shutter/2)} {SUN.world_matrix.11(frame-StarMotionBlur_shutter/2)}}
+      {{SUN.world_matrix.12(frame-StarMotionBlur_shutter/2)} {SUN.world_matrix.13(frame-StarMotionBlur_shutter/2)} {SUN.world_matrix.14(frame-StarMotionBlur_shutter/2)} {SUN.world_matrix.15(frame-StarMotionBlur_shutter/2)}}
+ }
+ StarMotionBlur_sunClose {
+  
+      {{SUN.world_matrix.0(frame+StarMotionBlur_shutter/2)} {SUN.world_matrix.1(frame+StarMotionBlur_shutter/2)} {SUN.world_matrix.2(frame+StarMotionBlur_shutter/2)} {SUN.world_matrix.3(frame+StarMotionBlur_shutter/2)}}
+      {{SUN.world_matrix.4(frame+StarMotionBlur_shutter/2)} {SUN.world_matrix.5(frame+StarMotionBlur_shutter/2)} {SUN.world_matrix.6(frame+StarMotionBlur_shutter/2)} {SUN.world_matrix.7(frame+StarMotionBlur_shutter/2)}}
+      {{SUN.world_matrix.8(frame+StarMotionBlur_shutter/2)} {SUN.world_matrix.9(frame+StarMotionBlur_shutter/2)} {SUN.world_matrix.10(frame+StarMotionBlur_shutter/2)} {SUN.world_matrix.11(frame+StarMotionBlur_shutter/2)}}
+      {{SUN.world_matrix.12(frame+StarMotionBlur_shutter/2)} {SUN.world_matrix.13(frame+StarMotionBlur_shutter/2)} {SUN.world_matrix.14(frame+StarMotionBlur_shutter/2)} {SUN.world_matrix.15(frame+StarMotionBlur_shutter/2)}}
+ }
+ StarMotionBlur_focal_px {{SUN_2D.f_px}}
+ StarMotionBlur_shutter 0.1
+ rebuild_finalise ""
+ name StarMotionBlur
+ label "motion blur: camera + sky motion\nover the shutter (frames)"
+ xpos -400
+ ypos -20
+}
+Expression {
+ temp_name0 d
+ temp_expr0 sqrt(pow((x+.5-SUN_2D.px),2)+pow((y+.5-SUN_2D.py),2))/SUN_2D.radius_px
+ temp_name1 m
+ temp_expr1 d<1?sqrt(1-d*d):0
+ temp_name2 s
+ temp_expr2 SUN_2D.dz>0?SUN_2D.radiance*(0.4+0.6*m)*clamp((1-d)*SUN_2D.radius_px+.5):0
+ expr0 r+s
+ expr1 g+s
+ expr2 b+s
+ name SUN_DISC
+ label "+ solar disc, limb darkened"
+ xpos -400
+ ypos 50
+}
+MergeExpression {
+ inputs 2
+ expr0 Ar+Br*pow(clamp(1-Aa),0.75)
+ expr1 Ag+Bg*pow(clamp(1-Aa),1)
+ expr2 Ab+Bb*pow(clamp(1-Aa),1.5)
+ expr3 1
+ name CG_over_SKY
+ label "sky through the atmosphere\n(blue absorbed more than red)"
+ xpos 0
+ ypos 50
+}
+Dot {
+ name SCENE
+ xpos 34
+ ypos 150
+}
+set N849b2880 [stack 0]
+Merge2 {
+ inputs 2
+ operation plus
+ output rgb
+ name add_ghosts
+ xpos 0
+ ypos 520
+}
+Merge2 {
+ inputs 2
+ operation plus
+ output rgb
+ name add_sun_glare
+ xpos 0
+ ypos 570
+}
+Merge2 {
+ inputs 2
+ operation plus
+ output rgb
+ name add_bloom_s
+ xpos 0
+ ypos 620
+}
+Merge2 {
+ inputs 2
+ operation plus
+ output rgb
+ name add_bloom_m
+ xpos 0
+ ypos 670
+}
+Merge2 {
+ inputs 2
+ operation plus
+ output rgb
+ name add_bloom_l
+ xpos 0
+ ypos 720
+}
+Merge2 {
+ inputs 2
+ operation plus
+ output rgb
+ name add_streak
+ xpos 0
+ ypos 770
+}
+Merge2 {
+ inputs 2
+ operation plus
+ output rgb
+ name add_halation
+ xpos 0
+ ypos 820
+}
+Grade {
+ multiply {{pow(2,ev)}}
+ name camera_exposure
+ label "exposed for the planet:\nopens up while it is in shadow"
+ xpos 0
+ ypos 820
+ addUserKnob {20 exposure}
+ addUserKnob {7 max_ev t "extra stops while the ground is dark" R -1 2}
+ max_ev 0.8
+ addUserKnob {7 dark_sun_y t "sun height (world y of its direction) with the full extra exposure" R -1 2}
+ dark_sun_y -0.09
+ addUserKnob {7 lit_sun_y t "sun height with no extra exposure" R -1 2}
+ lit_sun_y 0.2
+ addUserKnob {7 ev}
+ ev {{max_ev*smoothstep(lit_sun_y,dark_sun_y,SUN.world_matrix.6)}}
+}
+BlinkScript {
+ recompileCount 1
+ KernelDescription "3 \"AnamorphicLens\" iterate pixelWise 26709937668873be7a694402bbdd3d3f350286fe91d02773167753c1d335fcf9 2 \"src\" Read Random \"dst\" Write Point 9 \"distortion_x\" Float 1 KVwPvQ== \"distortion_y\" Float 1 vHSTvA== \"distortion_4th\" Float 1 bxKDOw== \"scale_to_fill\" Float 1 AACAPw== \"lateral_ca_px\" Float 1 zczMPg== \"edge_defocus_px\" Float 1 AAAgQA== \"defocus_falloff\" Float 1 AADAPw== \"bokeh_squeeze\" Float 1 mpkZPw== \"vignette\" Float 1 MzOzPg== 9 \"kx2\" 1 1 Default \"ky2\" 1 1 Default \"k4\" 1 1 Default \"overscan\" 1 1 Default \"ca\" 1 1 Default \"edgeSoft\" 1 1 Default \"defocusPow\" 1 1 Default \"bokehSqueeze\" 1 1 Default \"vignette\" 1 1 Default 2 \"c\" Float 2 1 AAAAAAAAAAA= \"hw\" Float 1 1 AAAAAA=="
+ kernelSource "// Cooke Anamorphic/i FF+ 1.8x style optics: different distortion in x and y, lateral chromatic\n// aberration, edge defocus (oval bokeh growing to the corners) and vignetting. One resample for everything.\nkernel AnamorphicLens : ImageComputationKernel<ePixelWise>\n\{\n  Image<eRead, eAccessRandom, eEdgeClamped> src;\n  Image<eWrite> dst;\n  param:\n    float kx2, ky2, k4, overscan, ca, edgeSoft, defocusPow, bokehSqueeze, vignette;\n  local:\n    float2 c; float hw;\n  void define() \{\n    defineParam(kx2, \"distortion_x\", -0.035f);\n    defineParam(ky2, \"distortion_y\", -0.018f);\n    defineParam(k4, \"distortion_4th\", 0.004f);\n    defineParam(overscan, \"scale_to_fill\", 1.0f);\n    defineParam(ca, \"lateral_ca_px\", 0.4f);\n    defineParam(edgeSoft, \"edge_defocus_px\", 2.5f);    // blur radius at the frame corners\n    defineParam(defocusPow, \"defocus_falloff\", 1.5f);  // higher = sharp further out\n    defineParam(bokehSqueeze, \"bokeh_squeeze\", 0.6f);  // oval bokeh: width / height\n    defineParam(vignette, \"vignette\", 0.35f);\n  \}\n  void init() \{\n    c = float2(0.5f * float(src.bounds.x1 + src.bounds.x2), 0.5f * float(src.bounds.y1 + src.bounds.y2));\n    hw = 0.5f * float(src.bounds.x2 - src.bounds.x1);\n  \}\n  float smp(float x, float y, int ch) \{\n    x -= 0.5f; y -= 0.5f;\n    float fx = floor(x); float fy = floor(y);\n    float tx = x - fx; float ty = y - fy;\n    int x0 = clamp(int(fx), src.bounds.x1, src.bounds.x2 - 1); int x1 = clamp(int(fx) + 1, src.bounds.x1, src.bounds.x2 - 1);\n    int y0 = clamp(int(fy), src.bounds.y1, src.bounds.y2 - 1); int y1 = clamp(int(fy) + 1, src.bounds.y1, src.bounds.y2 - 1);\n    return (src(x0,y0,ch)*(1.0f-tx) + src(x1,y0,ch)*tx)*(1.0f-ty) + (src(x0,y1,ch)*(1.0f-tx) + src(x1,y1,ch)*tx)*ty;\n  \}\n  void process(int2 pos) \{\n    float2 p = float2((float(pos.x) + 0.5f - c.x) / hw, (float(pos.y) + 0.5f - c.y) / hw);\n    float r2 = p.x*p.x + p.y*p.y;\n    // barrel: output pixel looks further out in the source; scale_to_fill keeps the corners inside\n    float sx = (1.0f - kx2*r2 + k4*r2*r2) / overscan;\n    float sy = (1.0f - ky2*r2 + k4*r2*r2) / overscan;\n    float blur = edgeSoft * pow(r2 / 1.316f, defocusPow);   // r2 = 1.316 at the corners\n    SampleType(dst) o; o\[3] = 1.0f;\n    for (int ch = 0; ch < 3; ch++) \{\n      float m = 1.0f + (float(ch) - 1.0f) * ca * r2 / hw;\n      float X = p.x*sx*m*hw + c.x; float Y = p.y*sy*m*hw + c.y;\n      float v = 0.0f;\n      if (blur < 0.3f) v = smp(X, Y, ch);\n      else \{\n        // 24-tap golden-angle disc, oval: anamorphic bokeh is taller than wide\n        for (int i = 0; i < 24; i++) \{\n          float rr = sqrt((float(i) + 0.5f) / 24.0f) * blur; float a = float(i) * 2.39996f;\n          v += smp(X + cos(a) * rr * bokehSqueeze, Y + sin(a) * rr, ch);\n        \}\n        v /= 24.0f;\n      \}\n      o\[ch] = v;\n    \}\n    float cs = 1.0f / (1.0f + 0.5625f * r2);            // cos^2 at the 73.7 deg field\n    float vg = 1.0f + vignette * (cs*cs - 1.0f);\n    o\[0] *= vg; o\[1] *= vg; o\[2] *= vg;\n    dst() = o;\n  \}\n\};\n"
+ rebuild ""
+ AnamorphicLens_distortion_x -0.008
+ AnamorphicLens_distortion_y -0.004
+ AnamorphicLens_distortion_4th 0
+ AnamorphicLens_scale_to_fill {{1-AnamorphicLens.AnamorphicLens_distortion_x*1.316}}
+ rebuild_finalise ""
+ name AnamorphicLens
+ label "distortion, CA, edge softness, vignette"
+ xpos 0
+ ypos 880
+}
+BlinkScript {
+ recompileCount 1
+ KernelDescription "3 \"AlevSensor\" iterate pixelWise 64657ef457ff03fb89df0b357e20526a4dfab77333a11105516f7bdf1f0548db 2 \"src\" Read Point \"dst\" Write Point 6 \"clip_level\" Float 1 7FFcQg== \"knee\" Float 1 mpkZPw== \"shot_noise\" Float 1 vHQTPA== \"read_noise\" Float 1 UkkdOg== \"chroma_noise\" Float 1 mpmZPg== \"frame\" Int 1 AQAAAA== 6 \"clipLevel\" 1 1 Default \"knee\" 1 1 Default \"shot\" 1 1 Default \"read\" 1 1 Default \"chroma\" 1 1 Default \"frame\" 1 1 Default 0"
+ kernelSource "// ALEXA Mini LF (ALEV III) response: highlight roll-off into the LogC3 EI800 clip (55.08 linear),\n// then photon shot noise + read noise, correlated over ~1 px like a debayered image.\nkernel AlevSensor : ImageComputationKernel<ePixelWise>\n\{\n  Image<eRead, eAccessPoint> src;\n  Image<eWrite> dst;\n  param: float clipLevel, knee, shot, read, chroma; int frame;\n  void define() \{\n    defineParam(clipLevel, \"clip_level\", 55.08f);\n    defineParam(knee, \"knee\", 0.6f);\n    defineParam(shot, \"shot_noise\", 0.0090f);\n    defineParam(read, \"read_noise\", 0.0006f);\n    defineParam(chroma, \"chroma_noise\", 0.3f);\n    defineParam(frame, \"frame\", 1);\n  \}\n  float rnd(int x, int y, int s) \{\n    unsigned int h = (unsigned int)(x) * 374761393u + (unsigned int)(y) * 668265263u + (unsigned int)(s) * 2246822519u;\n    h = (h ^ (h >> 13)) * 1274126177u; h = (h ^ (h >> 16)) * 2654435769u; h ^= h >> 15;\n    return float(h & 0xFFFFFFu) / 16777216.0f;\n  \}\n  float gauss(int x, int y, int s) \{ // sum of uniforms, unit sigma\n    return (rnd(x,y,s) + rnd(x,y,s+1) + rnd(x,y,s+2) - 1.5f) * 2.0f;\n  \}\n  float cell(int x, int y, int s) \{  // 1-2-1 correlated, renormalised\n    float v = 0.5f*gauss(x,y,s) + 0.2f*(gauss(x-1,y,s)+gauss(x+1,y,s)+gauss(x,y-1,s)+gauss(x,y+1,s));\n    return v / 0.64f;\n  \}\n  void process(int2 pos) \{\n    float nl = cell(pos.x, pos.y, frame * 97);\n    SampleType(dst) o; o\[3] = 1.0f;\n    for (int ch = 0; ch < 3; ch++) \{\n      float v = max(src(ch), 0.0f);\n      float k = clipLevel * knee;\n      if (v > k) v = k + (clipLevel - k) * (1.0f - exp(-(v - k) / (clipLevel - k)));\n      float n = nl * (1.0f - chroma) + cell(pos.x, pos.y, frame * 97 + 11 + ch * 7) * chroma;\n      float s = sqrt(shot * shot * v + read * read) * n * (ch == 2 ? 1.35f : 1.0f);\n      o\[ch] = v + s;\n    \}\n    dst() = o;\n  \}\n\};\n"
+ rebuild ""
+ AlevSensor_clip_level 55.08
+ AlevSensor_frame {{frame}}
+ rebuild_finalise ""
+ name AlevSensor
+ label "ALEXA Mini LF: roll-off, clip, noise"
+ xpos 0
+ ypos 940
+}
+Crop {
+ box {0 138 1920 942}
+ name extract_2_39
+ label "optional 2.39:1 letterbox (off)"
+ xpos 0
+ ypos 1020
+ disable true
+}
+Write {
+ file "\[value root.hip_cache]/render/planets.nuke_comp/planets.nuke_comp.ACEScg.####.exr"
+ file_type exr
+ first_part rgba
+ colorspace ACEScg
+ create_directories true
+ ocioColorspace scene_linear
+ display "sRGB - Display"
+ view "ACES 2.0 - SDR 100 nits (Rec.709)"
+ name WRITE_ACEScg
+ xpos 0
+ ypos 1110
+}
+push $N849b2880
+Expression {
+ temp_name0 c
+ temp_expr0 ((x+.5-width/2)*EARTH_2D.ux+(y+.5-height/2)*EARTH_2D.uy-SUN_2D.f_px*EARTH_2D.uz)/sqrt(pow(x+.5-width/2,2)+pow(y+.5-height/2,2)+pow(SUN_2D.f_px,2))
+ temp_name1 l
+ temp_expr1 abs(c+sqrt(1-1/pow(EARTH_2D.len,2)))*SUN_2D.f_px<1
+ temp_name2 o
+ temp_expr2 abs(sqrt(pow(x-SUN_2D.px,2)+pow(y-SUN_2D.py,2))-40)<1.5
+ temp_name3 v
+ temp_expr3 abs((x-SUN_2D.px)-(y-SUN_2D.py)*EARTH_2D.vx)<.7&&y<SUN_2D.py-40
+ expr0 r+(o||v)
+ expr1 g+l
+ expr2 b
+ name RECONCILE_CHECK
+ label "view only: USD camera + sun over the render\ngreen = Earth limb (r 1), red = sun azimuth, circle = sun"
+ selected true
+ xpos 400
+ ypos 150
+}

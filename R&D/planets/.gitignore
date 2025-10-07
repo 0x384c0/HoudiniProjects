@@ -1,0 +1,11 @@
+**/backup/
+geo/*
+usd/*
+galleries/*
+textures/*
+hdri/*
+tmp/*
+video/*
+.venv/
+__pycache__/
+scripts/.env
